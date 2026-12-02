@@ -5,29 +5,39 @@
 
   // ---------------------------------------------------------------- Equipment
   const EQUIPMENT = [
-    { group: 'Realleader machines — upper body', items: [
+    { key: 'upper', items: [
       ['chest_press', 'Seated chest press'],
       ['incline_press', 'Incline chest press (plate-loaded)'],
-      ['pec_fly', 'Pec fly / rear delt machine'],
+      ['super_incline', 'Super-incline chest press'],
+      ['decline_press', 'Decline chest press'],
+      ['pec_fly', 'Pec fly machine'],
+      ['rear_delt', 'Rear delt machine'],
       ['shoulder_press', 'Shoulder press'],
       ['lateral_raise', 'Lateral raise machine'],
       ['lat_pulldown', 'Lat pulldown'],
       ['seated_row', 'Seated row'],
+      ['high_row', 'High row'],
+      ['low_row', 'Low row'],
       ['tbar_row', 'Chest-supported T-bar row'],
       ['pullover', 'Pullover machine'],
       ['assisted', 'Assisted chin / dip'],
       ['biceps_machine', 'Biceps curl (preacher) machine'],
       ['triceps_machine', 'Triceps extension machine'],
+      ['seated_dip', 'Seated dip machine'],
+      ['shrug', 'Shrug machine'],
       ['ab_crunch', 'Abdominal crunch machine'],
       ['captains_chair', "Vertical knee raise (captain's chair)"],
     ]},
-    { group: 'Realleader machines — lower body', items: [
+    { key: 'lower', items: [
       ['hack_squat', 'Hack squat'],
       ['pendulum', 'Pendulum squat'],
       ['leg_press', '45° leg press'],
+      ['belt_squat', 'Belt squat'],
+      ['v_squat', 'V-squat'],
       ['leg_ext', 'Leg extension'],
       ['seated_curl', 'Seated leg curl'],
       ['lying_curl', 'Lying (prone) leg curl'],
+      ['kneel_curl', 'Kneeling leg curl'],
       ['hip_thrust', 'Hip thrust machine'],
       ['glute_kickback', 'Glute kickback machine'],
       ['abductor', 'Hip abductor'],
@@ -35,7 +45,7 @@
       ['seated_calf', 'Seated calf raise'],
       ['back_ext', '45° back extension'],
     ]},
-    { group: 'Cables and free weights', items: [
+    { key: 'free', items: [
       ['cable', 'Cable crossover / functional trainer'],
       ['smith', 'Smith machine'],
       ['db', 'Dumbbells'],
@@ -43,6 +53,48 @@
     ]},
   ];
   const ALL_EQUIP = EQUIPMENT.flatMap(g => g.items.map(i => i[0]));
+
+  // Gym presets: which machine types a brand makes (ticked by default) and what that brand calls them.
+  // Hammer Strength and Panatta follow their published catalogues; names vary by model, year and region.
+  const FREE_IDS = ['cable', 'smith', 'db', 'bench'];
+  const HAMMER_NAMES = {
+    chest_press: 'Iso-Lateral Bench Press', incline_press: 'Iso-Lateral Incline Press', super_incline: 'Iso-Lateral Super Incline Press',
+    decline_press: 'Iso-Lateral Decline Chest Press', pec_fly: 'Super Fly', shoulder_press: 'Iso-Lateral Shoulder Press', lateral_raise: 'Plate Loaded Lateral Raise',
+    lat_pulldown: 'Iso-Lateral Front Lat Pulldown / Wide Pulldown', seated_row: 'Iso-Lateral Row', high_row: 'Iso-Lateral High Row', low_row: 'Iso-Lateral Low Row',
+    tbar_row: 'T-Bar Row', pullover: 'Plate Loaded Pullover', assisted: 'Select Assist Dip Chin', biceps_machine: 'Plate Loaded Seated Biceps',
+    triceps_machine: 'MTS Iso-Lateral Triceps Extension', seated_dip: 'Plate Loaded Seated Dip', shrug: 'Seated / Standing Shrug', ab_crunch: 'Abdominal / Oblique Crunch',
+    hack_squat: 'Plate Loaded Hack Squat', pendulum: 'Pendulum-X Squat', leg_press: 'Plate Loaded Linear Leg Press', belt_squat: 'Plate Loaded Belt Squat',
+    v_squat: 'Plate Loaded V-Squat', leg_ext: 'Iso-Lateral Leg Extension', seated_curl: 'Plate-Loaded Seated Leg Curl', lying_curl: 'Iso-Lateral Leg Curl',
+    kneel_curl: 'Iso-Lateral Kneeling Leg Curl', hip_thrust: 'Plate Loaded Glute Drive', glute_kickback: 'Select Hip and Glute', abductor: 'Hip Abductor',
+    standing_calf: 'Select Standing Calf', seated_calf: 'Plate Loaded Seated Calf Raise', back_ext: 'Select Back Extension',
+  };
+  const PANATTA_NAMES = {
+    chest_press: 'Vertical Chest Press', incline_press: 'Inclined Chest Press', super_incline: 'Super Inclined Chest Press', decline_press: 'Super Declined Chest Press',
+    pec_fly: 'Middle Chest Flight Machine', shoulder_press: 'Deltoid Press', lateral_raise: 'Lateral Deltoids', rear_delt: 'Back Deltoids',
+    lat_pulldown: 'Lat Pulldown Circular / Lat Machine Convergent', seated_row: 'Power Row / Rowing Machine', high_row: 'High Row', low_row: 'Low Row', tbar_row: 'T-Bar Row',
+    pullover: 'Pullover Machine', shrug: 'Shrug Machine', seated_dip: 'Dips Press', biceps_machine: 'Curling Machine', triceps_machine: 'French Press / Triceps Machine',
+    ab_crunch: 'Total Core Crunch Machine', hack_squat: 'Hack Squat', pendulum: 'Pendulum Squat', leg_press: 'Leg Press 45°', belt_squat: 'Belt Squat',
+    leg_ext: 'Leg Extension', kneel_curl: 'Kneeling Leg Curling', hip_thrust: 'Hip Thrust', abductor: 'Standing / 3D Abductor', seated_calf: 'Seated Calf',
+  };
+  const NEWTECH_NAMES = { chest_press: 'Torture Wide Chest Press', seated_row: 'Torture 2-Way Row', hack_squat: 'Torture Hack Squat (Thomson)', tbar_row: 'Torture Linear T-Bar Row', belt_squat: 'Belt Squat', lat_pulldown: 'Lat Pulldown' };
+  const GYMS = {
+    realleader: { name: 'Realleader', prefix: 'Realleader', labels: { pec_fly: 'Pec fly / rear delt machine', rear_delt: 'Pec fly / rear delt machine (rear-delt side)' },
+      have: ['chest_press', 'incline_press', 'pec_fly', 'rear_delt', 'shoulder_press', 'lateral_raise', 'lat_pulldown', 'seated_row', 'tbar_row', 'pullover', 'assisted', 'biceps_machine', 'triceps_machine', 'ab_crunch', 'captains_chair',
+        'hack_squat', 'pendulum', 'leg_press', 'leg_ext', 'seated_curl', 'lying_curl', 'hip_thrust', 'glute_kickback', 'abductor', 'standing_calf', 'seated_calf', 'back_ext', ...FREE_IDS],
+      hint: 'Realleader plate-loaded and pin-loaded machines, cables, a Smith machine and dumbbells.' },
+    hammer: { name: 'Hammer Strength', prefix: 'Hammer Strength', labels: HAMMER_NAMES, have: [...Object.keys(HAMMER_NAMES), ...FREE_IDS],
+      hint: 'Hammer Strength plate-loaded Iso-Lateral and Select machines. Names follow the brand catalogue and can vary by year and region; untick anything your gym does not have.' },
+    panatta: { name: 'Panatta', prefix: 'Panatta', labels: PANATTA_NAMES, have: [...Object.keys(PANATTA_NAMES), ...FREE_IDS],
+      hint: 'Panatta plate-loaded free-weight machines. Names follow the brand catalogue and can vary by model; untick anything your gym does not have.' },
+    newtech: { name: 'Newtech', prefix: 'Newtech', labels: NEWTECH_NAMES,
+      have: ['chest_press', 'incline_press', 'shoulder_press', 'pec_fly', 'rear_delt', 'lateral_raise', 'lat_pulldown', 'seated_row', 'tbar_row', 'biceps_machine', 'triceps_machine', 'ab_crunch',
+        'hack_squat', 'leg_press', 'belt_squat', 'leg_ext', 'seated_curl', 'lying_curl', 'hip_thrust', 'standing_calf', 'seated_calf', ...FREE_IDS],
+      hint: 'Newtech Wellness plate-loaded (M-Torture) and pin-loaded machines. Ranges differ between distributors, so check the ticks against what your gym actually has.' },
+    generic: { name: 'Other brand (all machine types)', prefix: '', labels: {}, have: ALL_EQUIP,
+      hint: 'Any brand: every machine type is ticked. Untick what your gym does not have.' },
+    free: { name: 'No machines (dumbbells, bench, cables, Smith)', prefix: '', labels: {}, have: FREE_IDS,
+      hint: 'No machines: dumbbells, an adjustable bench, cables and a Smith machine only.' },
+  };
 
   // ---------------------------------------------------------------- Exercises
   // k: c = compound, i = isolation. up = upper-chest emphasis.
@@ -85,7 +137,7 @@
     cable_y: { n: 'Cable Y-raise', eq: ['cable'], k: 'i', r: '12–20', t: 'Cross the cables; raise in a Y shape.' },
     db_lean: { n: 'Lean-away dumbbell lateral raise', eq: ['db'], k: 'i', r: '12–20', t: 'Hold a post and lean out for more stretch.' },
 
-    rev_pec: { n: 'Reverse pec deck', eq: ['pec_fly'], k: 'i', r: '12–20', t: 'Sweep the arms wide, not back.' },
+    rev_pec: { n: 'Reverse pec deck', eq: ['rear_delt'], k: 'i', r: '12–20', t: 'Sweep the arms wide, not back.' },
     cable_rev: { n: 'Cable reverse fly', eq: ['cable'], k: 'i', r: '12–20', t: 'Cross the cables at shoulder height.' },
     db_rear: { n: 'Chest-supported rear-delt dumbbell fly', eq: ['db', 'bench'], k: 'i', r: '12–20', t: 'Light weight, strict form.' },
     face_pull: { n: 'Cable face pull', eq: ['cable'], k: 'i', r: '12–20', t: 'Pull to the forehead, elbows high.' },
@@ -135,6 +187,16 @@
     smith_shrug: { n: 'Smith machine shrug', eq: ['smith'], k: 'i', r: '10–15', t: 'Bar in front of the thighs; lift the shoulders to the ears, no neck roll.' },
     cable_shrug: { n: 'Cable shrug', eq: ['cable'], k: 'i', r: '12–15', t: 'Constant tension; squeeze at the top, slow lowering.' },
 
+    super_incline_m: { n: 'Super-incline press (machine)', eq: ['super_incline'], k: 'c', r: '6–10', up: 1, t: 'Steepest incline: best for the upper chest and front delts. Keep the shoulder blades back and lower to a deep stretch.' },
+    decline_m: { n: 'Decline chest press (machine)', eq: ['decline_press'], k: 'c', r: '8–12', t: 'Targets the lower chest; control the stretch and keep the shoulders down.' },
+    high_row_m: { n: 'High row (machine)', eq: ['high_row'], k: 'c', r: '8–12', t: 'Drive the elbows down and back; reach forward for a full stretch each rep.' },
+    low_row_m: { n: 'Low row (machine)', eq: ['low_row'], k: 'c', r: '8–12', t: 'Pull the elbows toward the hips and pause with the shoulder blades together.' },
+    shrug_m: { n: 'Shrug machine', eq: ['shrug'], k: 'i', r: '10–15', t: 'Lift the shoulders straight up, pause 1 s, lower slowly for a full stretch.' },
+    seated_dip_m: { n: 'Seated dip machine', eq: ['seated_dip'], k: 'c', r: '8–12', t: 'Stay upright to load the triceps; stop short of any shoulder discomfort.' },
+    belt_squat_m: { n: 'Belt squat', eq: ['belt_squat'], k: 'c', r: '8–12', t: 'Loads the legs without loading the spine; sit deep and keep the heels down.' },
+    v_squat_m: { n: 'V-squat', eq: ['v_squat'], k: 'c', r: '8–12', t: 'Feet low for quads, higher for glutes; control the descent to a deep position.' },
+    kneel_curl_m: { n: 'Kneeling leg curl', eq: ['kneel_curl'], k: 'i', r: '8–12', t: 'Hips stay in the pad; full stretch at the start, squeeze at the end.' },
+
     ab_mach: { n: 'Ab crunch machine', eq: ['ab_crunch'], k: 'i', r: '10–15', t: 'Curl the spine; exhale hard.' },
     cable_crunch: { n: 'Cable crunch', eq: ['cable'], k: 'i', r: '10–15', t: 'Hips stay still; ribs to pelvis.' },
     knee_raise: { n: "Captain's chair leg raise", eq: ['captains_chair'], k: 'i', r: '10–15', t: 'Curl the pelvis up, no swinging.' },
@@ -143,17 +205,17 @@
 
   // Ranked choices per muscle: p = main movement, s = second movement.
   const LISTS = {
-    chest: { p: ['incline_mach', 'chest_press', 'db_incline', 'smith_incline', 'db_flat'], s: ['pec_fly', 'cable_fly', 'cable_fly_low', 'db_fly'] },
-    lats: { p: ['lat_pd', 'assisted_pu', 'cable_1arm_pd', 'db_row_hip'], s: ['pullover_m', 'straight_arm', 'db_pullover'] },
-    upperBack: { p: ['tbar', 'seated_row', 'cable_row', 'db_cs_row'], s: ['seated_row_wide', 'cable_row_wide', 'db_1arm_row'] },
+    chest: { p: ['incline_mach', 'chest_press', 'super_incline_m', 'decline_m', 'db_incline', 'smith_incline', 'db_flat'], s: ['pec_fly', 'cable_fly', 'cable_fly_low', 'db_fly'] },
+    lats: { p: ['lat_pd', 'high_row_m', 'assisted_pu', 'cable_1arm_pd', 'db_row_hip'], s: ['pullover_m', 'straight_arm', 'db_pullover'] },
+    upperBack: { p: ['tbar', 'seated_row', 'low_row_m', 'cable_row', 'db_cs_row'], s: ['high_row_m', 'seated_row_wide', 'cable_row_wide', 'db_1arm_row'] },
     frontDelts: { p: ['sh_press', 'db_sh_press', 'smith_sh'], s: ['cable_front', 'db_front'] },
     sideDelts: { p: ['lat_raise_m', 'cable_lat', 'db_lat'], s: ['cable_y', 'db_lean', 'db_lat'] },
     rearDelts: { p: ['rev_pec', 'cable_rev', 'db_rear'], s: ['face_pull', 'db_rear'] },
     biceps: { p: ['preacher_m', 'incline_curl', 'bayesian'], s: ['hammer', 'cable_curl', 'incline_curl'] },
-    triceps: { p: ['oh_cable', 'tri_mach', 'db_oh_ext', 'dip_assist'], s: ['pushdown', 'dip_assist', 'db_skull'] },
-    traps: { p: ['db_shrug', 'smith_shrug', 'cable_shrug'], s: ['cable_shrug', 'db_shrug', 'smith_shrug'] },
-    quads: { p: ['hack', 'pendulum', 'leg_press', 'smith_squat', 'bss', 'goblet'], s: ['leg_ext', 'bss', 'leg_press'] },
-    hamstrings: { p: ['seated_curl', 'lying_curl', 'db_rdl'], s: ['db_rdl', 'smith_rdl', 'back_ext_ham', 'lying_curl'] },
+    triceps: { p: ['oh_cable', 'tri_mach', 'db_oh_ext', 'dip_assist', 'seated_dip_m'], s: ['pushdown', 'dip_assist', 'seated_dip_m', 'db_skull'] },
+    traps: { p: ['shrug_m', 'db_shrug', 'smith_shrug', 'cable_shrug'], s: ['cable_shrug', 'db_shrug', 'smith_shrug', 'shrug_m'] },
+    quads: { p: ['hack', 'pendulum', 'belt_squat_m', 'v_squat_m', 'leg_press', 'smith_squat', 'bss', 'goblet'], s: ['leg_ext', 'bss', 'leg_press'] },
+    hamstrings: { p: ['seated_curl', 'kneel_curl_m', 'lying_curl', 'db_rdl'], s: ['kneel_curl_m', 'db_rdl', 'smith_rdl', 'back_ext_ham', 'lying_curl'] },
     glutes: { p: ['hip_thrust_m', 'smith_thrust', 'db_thrust', 'bss'], s: ['abductor', 'kickback_m', 'cable_kick', 'back_ext_glute'] },
     calves: { p: ['stand_calf', 'lp_calf', 'smith_calf', 'db_calf'], s: ['seated_calf', 'db_calf'] },
     abs: { p: ['ab_mach', 'cable_crunch', 'knee_raise', 'db_crunch'], s: ['knee_raise', 'cable_crunch', 'db_crunch'] },
@@ -163,10 +225,10 @@
   const JOINTS = [['knee', 'Knees'], ['shoulder', 'Shoulders'], ['back', 'Lower back'], ['elbow', 'Elbows']];
   const JOINT_NAME = Object.fromEntries(JOINTS);
   const JOINT_TAGS = {
-    knee: ['hack', 'smith_squat', 'bss', 'goblet'],
-    shoulder: ['sh_press', 'db_sh_press', 'smith_sh', 'dip_assist', 'db_pullover', 'pullover_m', 'oh_cable', 'db_oh_ext', 'cable_y', 'db_fly'],
+    knee: ['hack', 'smith_squat', 'bss', 'goblet', 'belt_squat_m', 'v_squat_m'],
+    shoulder: ['sh_press', 'db_sh_press', 'smith_sh', 'dip_assist', 'seated_dip_m', 'db_pullover', 'pullover_m', 'oh_cable', 'db_oh_ext', 'cable_y', 'db_fly'],
     back: ['db_rdl', 'smith_rdl', 'back_ext_ham', 'back_ext_glute'],
-    elbow: ['db_skull', 'db_oh_ext', 'oh_cable', 'dip_assist'],
+    elbow: ['db_skull', 'db_oh_ext', 'oh_cable', 'dip_assist', 'seated_dip_m'],
   };
   Object.entries(JOINT_TAGS).forEach(([t, ids]) => ids.forEach(id => { (EX[id].j = EX[id].j || []).push(t); }));
 
@@ -328,6 +390,14 @@
       'Calories by day type': 'Calo theo loại ngày', 'Same every day': 'Như nhau mỗi ngày', 'Higher on lifting days, lower on rest days': 'Cao hơn ngày tập tạ, thấp hơn ngày nghỉ',
       'Equipment': 'Thiết bị', 'Untick anything your gym doesn\'t have. The plan only uses ticked equipment.': 'Bỏ chọn những thứ phòng tập của bạn không có. Giáo án chỉ dùng thiết bị đã chọn.',
       'Realleader machines — upper body': 'Máy Realleader — thân trên', 'Realleader machines — lower body': 'Máy Realleader — thân dưới', 'Cables and free weights': 'Cáp và tạ tự do',
+      'Gym / machine brand': 'Phòng tập / hãng máy', 'Other brand (all machine types)': 'Hãng khác (tất cả loại máy)', 'No machines (dumbbells, bench, cables, Smith)': 'Không có máy (tạ đơn, ghế, cáp, Smith)',
+      'Machines — upper body': 'Máy — thân trên', 'Machines — lower body': 'Máy — thân dưới',
+      'Realleader plate-loaded and pin-loaded machines, cables, a Smith machine and dumbbells.': 'Máy gắn đĩa và máy chọn tạ Realleader, cáp, máy Smith và tạ đơn.',
+      'Hammer Strength plate-loaded Iso-Lateral and Select machines. Names follow the brand catalogue and can vary by year and region; untick anything your gym does not have.': 'Máy gắn đĩa Iso-Lateral và máy Select của Hammer Strength. Tên máy theo danh mục của hãng và có thể khác nhau tùy năm và khu vực; hãy bỏ chọn những máy phòng tập của bạn không có.',
+      'Panatta plate-loaded free-weight machines. Names follow the brand catalogue and can vary by model; untick anything your gym does not have.': 'Máy free-weight gắn đĩa của Panatta. Tên máy theo danh mục của hãng và có thể khác nhau tùy mẫu; hãy bỏ chọn những máy phòng tập của bạn không có.',
+      'Newtech Wellness plate-loaded (M-Torture) and pin-loaded machines. Ranges differ between distributors, so check the ticks against what your gym actually has.': 'Máy gắn đĩa (M-Torture) và máy chọn tạ của Newtech Wellness. Dòng máy khác nhau giữa các nhà phân phối, nên hãy đối chiếu các ô đã chọn với những gì phòng tập của bạn thật sự có.',
+      'Any brand: every machine type is ticked. Untick what your gym does not have.': 'Hãng bất kỳ: mọi loại máy đều được chọn sẵn. Hãy bỏ chọn những máy phòng tập của bạn không có.',
+      'No machines: dumbbells, an adjustable bench, cables and a Smith machine only.': 'Không có máy: chỉ tạ đơn, ghế chỉnh góc, cáp và máy Smith.',
       'Calories & macros': 'Calo & macro', 'Training plan': 'Giáo án tập', 'Progress': 'Tiến độ',
       'Targets come from published sports-science guidelines (ISSN, ACSM and hypertrophy meta-analyses). They are starting points: check your weekly average weight and adjust. Not medical advice — talk to a doctor if you have kidney, liver, heart or blood-sugar conditions.': 'Các mục tiêu dựa trên hướng dẫn khoa học thể thao đã công bố (ISSN, ACSM và các phân tích tổng hợp về phì đại cơ). Đây chỉ là điểm xuất phát: hãy theo dõi cân nặng trung bình mỗi tuần và điều chỉnh. Không phải lời khuyên y tế — hãy hỏi bác sĩ nếu bạn có bệnh về thận, gan, tim hoặc đường huyết.',
       // nutrition results
@@ -479,6 +549,7 @@
       [/^Your trend is (.+) but your target is (.+)\. Change your calories by ([+−]\d+) kcal a day \(about ([\d,]+) kcal\)\.$/, (m, a, b, c, d) => `Xu hướng của bạn là ${wkVi(a)} nhưng mục tiêu là ${wkVi(b)}. Hãy đổi calo ${c} kcal mỗi ngày (khoảng ${d} kcal).`],
       [/^Your trend is (.+) against a target of (.+)\. Keep your calories where they are\.$/, (m, a, b) => `Xu hướng của bạn là ${wkVi(a)} so với mục tiêu ${wkVi(b)}. Hãy giữ nguyên calo.`],
       [/^Current adjustment: ([+−]\d+) kcal a day$/, 'Điều chỉnh hiện tại: $1 kcal mỗi ngày'],
+      [/^(.+) machines — (upper|lower) body$/, (m, b, w) => `Máy ${b} — thân ${w === 'upper' ? 'trên' : 'dưới'}`], [/^Gym: (.+)$/, (m, n) => `Phòng tập: ${trStr(n)}`],
       [/^Saved (.+)$/, 'Đã lưu $1'], [/^Loaded (.+)$/, 'Đã tải $1'], [/^Deleted (.+)$/, 'Đã xóa $1'], [/^Switched to (Bulk|Maingain) targets$/, 'Đã chuyển sang mục tiêu $1'],
     ],
     units: s => s.replace(/\bmin\b/g, 'phút').replace(/\bsets\b/g, 'set').replace(/\bweeks\b/g, 'tuần').replace(/\bweek\b/g, 'tuần').replace(/\bdays\b/g, 'ngày').replace(/\bday\b/g, 'ngày').replace(/\bper\b/g, 'mỗi'),
@@ -594,9 +665,15 @@
     });
   }
 
-  function buildEquipment() {
-    $('equip-list').innerHTML = EQUIPMENT.map(g => `<div class="eq-group"><h4>${esc(g.group)}</h4>${
-      g.items.map(([id, label]) => `<label class="eq-item"><input type="checkbox" id="eq-${id}" value="${id}" checked>${esc(label)}</label>`).join('')}</div>`).join('');
+  function buildEquipment(gymId, ticked) {
+    const g = GYMS[gymId] || GYMS.realleader;
+    const have = new Set(ticked || g.have);
+    const title = key => key === 'free' ? 'Cables and free weights' : `${g.prefix ? g.prefix + ' machines' : 'Machines'} — ${key === 'upper' ? 'upper body' : 'lower body'}`;
+    $('equip-list').innerHTML = EQUIPMENT.map(grp => `<div class="eq-group"><h4>${esc(title(grp.key))}</h4>${
+      grp.items.map(([id, label]) => {
+        const b = g.labels[id];
+        return `<label class="eq-item"><input type="checkbox" id="eq-${id}" value="${id}"${have.has(id) ? ' checked' : ''}><span>${esc(b || label)}${b ? `<span class="opt"> — ${esc(label)}</span>` : ''}</span></label>`;
+      }).join('')}</div>`).join('');
   }
 
   // ---------------------------------------------------------------- State
@@ -619,6 +696,7 @@
       double: $('double').value, pmSession: +$('pm-session').value,
       trainMin: (+$('session').value || 75) + ($('double').value !== 'off' ? (+$('pm-session').value || 45) : 0),
       steps, activity: stepFactor(steps),
+      gym: $('gym').value,
       joints: [...document.querySelectorAll('#joint-list input:checked')].map(i => i.value),
       swaps: parseJson($('swaps').value, {}),
       cycle: $('cycle').value,
@@ -646,7 +724,11 @@
     document.querySelectorAll('#weak-list input').forEach(i => { i.checked = (s.weak || []).includes(i.value); });
     setTrainDays(Array.isArray(s.trainDays) && s.trainDays.length ? s.trainDays : (DEFAULT_DAYS[s.days] || DEFAULT_DAYS[4]));
     renderCardioRows(Array.isArray(s.cardio) ? s.cardio : [], s.units || 'metric');
-    if (Array.isArray(s.equip)) document.querySelectorAll('#equip-list input').forEach(i => { i.checked = s.equip.includes(i.value); });
+    const gymId = GYMS[s.gym] ? s.gym : 'realleader';
+    $('gym').value = gymId;
+    let eq = Array.isArray(s.equip) ? s.equip.slice() : null;
+    if (eq && !s.gym && eq.includes('pec_fly') && !eq.includes('rear_delt')) eq.push('rear_delt'); // saved before the rear-delt machine was split out
+    buildEquipment(gymId, eq);
   }
 
   // ---------------------------------------------------------------- Nutrition
@@ -1121,6 +1203,7 @@
 
     return `
       <div class="split-head"><h2>${p.days}-day ${esc(plan.split.name)}</h2><p>${esc(plan.split.why)}</p></div>
+      <p class="hint" style="margin:-6px 0 0">Gym: ${esc((GYMS[p.gym] || GYMS.realleader).name)}</p>
       ${weakNames.length ? `<div class="callout"><b>Priority: ${esc(weakNames.join(', '))}</b>These get extra weekly sets and go first in each session while you're fresh.</div>`
         : '<div class="callout"><b>No weak points picked</b>Choose up to six in the form to add extra volume to those muscles.</div>'}
       ${sb ? `<div class="callout"><b>Science-based style: 2 hard sets per exercise</b>Fewer sets per exercise but every set close to failure, with longer rests and more exercise variety per muscle. Weekly sets per muscle stay in the 10–20 range that research links to the most growth.</div>` : ''}
@@ -1280,6 +1363,7 @@
     const n = p.weak.length;
     document.querySelectorAll('#weak-list input').forEach(i => { i.disabled = !i.checked && n >= MAX_WEAK; });
     $('equip-count').textContent = `${p.equip.length}/${ALL_EQUIP.length}`;
+    $('gym-hint').textContent = (GYMS[p.gym] || GYMS.realleader).hint;
     document.querySelectorAll('#day-list input').forEach(i => { i.disabled = !i.checked && p.days >= 6; });
     $('days-count').textContent = `${p.days} day${p.days === 1 ? '' : 's'}`;
   }
@@ -1332,7 +1416,7 @@
     buildWeakChips();
     buildJointChips();
     buildDayChips();
-    buildEquipment();
+    buildEquipment('realleader');
     renderCardioRows([], $('units').value);
     // example weak points so the first view shows a real plan
     ['upperChest', 'sideDelts', 'hamstrings'].forEach(id => { const el = $('weak-' + id); if (el) el.checked = true; });
@@ -1386,6 +1470,7 @@
     $('form').addEventListener('input', update);
     $('form').addEventListener('change', update);
     $('form').addEventListener('submit', ev => ev.preventDefault());
+    $('gym').addEventListener('change', () => { buildEquipment($('gym').value); $('swaps').value = '{}'; }); // a new gym starts from its own machine list
     $('panel-nutrition').addEventListener('click', ev => {
       const b = ev.target.closest('[data-set-goal]');
       if (!b) return;

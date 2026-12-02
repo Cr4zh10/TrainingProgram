@@ -61,6 +61,9 @@
     <section class="block">
       <h2>Training</h2>
       <div class="grid2">
+        <div class="field span2"><label for="gym">Gym / machine brand</label>
+          <select id="gym"><option value="realleader" selected>Realleader</option><option value="hammer">Hammer Strength</option><option value="panatta">Panatta</option><option value="newtech">Newtech</option><option value="generic">Other brand (all machine types)</option><option value="free">No machines (dumbbells, bench, cables, Smith)</option></select>
+          <p class="hint" id="gym-hint"></p></div>
         <div class="field span2"><label for="exp">Training experience</label>
           <select id="exp">
             <option value="beg">Beginner — under 1 year of consistent lifting</option>
@@ -160,6 +163,6 @@
 </footer>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
