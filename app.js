@@ -263,9 +263,9 @@
   const WEAK_BONUS = [4, 6, 6];
   const EXP_IDX = { beg: 0, int: 1, adv: 2 };
 
-  // Daily steps -> activity multiplier on BMR (before lifting and cardio). The anchors reproduce the old four
-  // presets (4,000 = 1.35, 6,500 = 1.45, 10,000 = 1.55, 14,000 = 1.70); anything in between is interpolated.
-  const STEP_ANCHORS = [[1000, 1.22], [2500, 1.30], [4000, 1.35], [6500, 1.45], [10000, 1.55], [14000, 1.70], [20000, 1.85], [30000, 2.0]];
+  // Daily steps -> multiplier on resting burn for daily living and walking (lifting and cardio are added separately).
+  // About 1.2 is a desk day; each extra 1,000 steps adds roughly 0.4 kcal per kg. Numbers in between are interpolated.
+  const STEP_ANCHORS = [[1000, 1.15], [2500, 1.20], [4000, 1.25], [6500, 1.32], [10000, 1.40], [14000, 1.52], [20000, 1.68], [30000, 1.85]];
   const OLD_ACTIVITY_STEPS = { '1.35': 4000, '1.45': 6500, '1.55': 10000, '1.7': 14000 };
   function stepFactor(steps) {
     const A = STEP_ANCHORS;
@@ -468,6 +468,13 @@
       'Calories, macros and a training plan.': 'Calo, macro và giáo án tập luyện.',
       'Only calories and macros. The form asks just what the numbers need.': 'Chỉ calo và macro. Biểu mẫu chỉ hỏi những gì các con số cần.',
       'Only the workout plan. Body measurements and food settings are hidden.': 'Chỉ giáo án tập luyện. Số đo cơ thể và cài đặt ăn uống được ẩn đi.',
+      'Calorie estimate': 'Ước tính calo', 'Standard': 'Tiêu chuẩn', 'Lower: I gain weight easily (−7%)': 'Thấp hơn: tôi dễ tăng cân (−7%)', 'Higher: I lose weight easily (+7%)': 'Cao hơn: tôi dễ giảm cân (+7%)',
+      'I know my maintenance calories': 'Tôi biết mức calo duy trì của mình', 'e.g. 2400': 'ví dụ: 2400',
+      'Estimates are averages. If your weight drifts at the maintenance number, change this setting or use the Progress tab.': 'Đây là ước tính trung bình. Nếu cân nặng của bạn thay đổi ở mức duy trì, hãy đổi cài đặt này hoặc dùng tab Tiến độ.',
+      'Lowers the maintenance estimate by 7%.': 'Giảm ước tính mức duy trì 7%.', 'Raises the maintenance estimate by 7%.': 'Tăng ước tính mức duy trì 7%.',
+      'Enter your average daily maintenance, including lifting and cardio. Your own number beats any formula.': 'Nhập mức calo duy trì trung bình mỗi ngày của bạn, đã gồm tập tạ và cardio. Số của riêng bạn đáng tin hơn mọi công thức.',
+      'Estimate adjustment': 'Hiệu chỉnh ước tính', 'None': 'Không', 'Your own number': 'Số của riêng bạn',
+      'Not sure about your maintenance? Eat your target for 2 to 3 weeks and compare your weekly average weight. Gaining means your real maintenance is lower: use the Calorie estimate setting.': 'Chưa chắc về mức duy trì của bạn? Hãy ăn đúng mục tiêu trong 2–3 tuần rồi so sánh cân nặng trung bình mỗi tuần. Nếu tăng cân nghĩa là mức duy trì thật của bạn thấp hơn: hãy dùng cài đặt Ước tính calo.',
       'Calories & macros': 'Calo & macro', 'Training plan': 'Giáo án tập', 'Progress': 'Tiến độ',
       'Targets come from published sports-science guidelines (ISSN, ACSM and hypertrophy meta-analyses). They are starting points: check your weekly average weight and adjust. Not medical advice — talk to a doctor if you have kidney, liver, heart or blood-sugar conditions.': 'Các mục tiêu dựa trên hướng dẫn khoa học thể thao đã công bố (ISSN, ACSM và các phân tích tổng hợp về phì đại cơ). Đây chỉ là điểm xuất phát: hãy theo dõi cân nặng trung bình mỗi tuần và điều chỉnh. Không phải lời khuyên y tế — hãy hỏi bác sĩ nếu bạn có bệnh về thận, gan, tim hoặc đường huyết.',
       // nutrition results
@@ -682,7 +689,7 @@
   let SCOPE_NUT = [], SCOPE_TRAIN = [];
   function buildScopeLists() {
     const box = id => $(id).closest('.field, fieldset');
-    SCOPE_NUT = ['sex', 'age', 'height-cm', 'height-ft', 'weight', 'bf', 'steps', 'cycle'].map(box)
+    SCOPE_NUT = ['sex', 'age', 'height-cm', 'height-ft', 'weight', 'bf', 'steps', 'calib', 'cycle'].map(box)
       .concat([document.querySelector('.cut-only'), document.querySelector('fieldset.macro')]);
     SCOPE_TRAIN = ['gym', 'style', 'split', 'double', 'pm-session', 'finisher', 'weak-list', 'joint-list', 'tech-list'].map(box)
       .concat([document.querySelector('details.equip')]);
@@ -781,7 +788,7 @@
       bf: num('bf'), exp: $('exp').value, style: $('style').value, trainDays, days: trainDays.length, session: +$('session').value,
       double: $('double').value, pmSession: +$('pm-session').value,
       trainMin: (+$('session').value || 75) + ($('double').value !== 'off' ? (+$('pm-session').value || 45) : 0),
-      steps, activity: stepFactor(steps),
+      steps, activity: stepFactor(steps), calib: $('calib').value, maint: num('maint'),
       scope: (document.querySelector('input[name="scope"]:checked') || {}).value || 'both',
       gym: $('gym').value, split: $('split').value,
       tech: [...document.querySelectorAll('#tech-list input:checked')].map(i => i.value), finisher: $('finisher').value,
@@ -815,6 +822,7 @@
     const gymId = GYMS[s.gym] ? s.gym : 'realleader';
     $('scope-' + ({ nutrition: 'nut', training: 'train' }[s.scope] || 'both')).checked = true;
     $('gym').value = gymId;
+    $('calib').value = ['low', 'high', 'custom'].includes(s.calib) ? s.calib : 'std'; $('maint').value = s.maint ?? '';
     $('split').value = SPLIT_STYLES[s.split] ? s.split : 'auto';
     document.querySelectorAll('#tech-list input').forEach(i => { i.checked = (s.tech || []).includes(i.value); });
     $('finisher').value = ['two', 'all'].includes(s.finisher) ? s.finisher : 'off';
@@ -830,11 +838,17 @@
     const mifflin = 10 * kg + 6.25 * p.heightCm - 5 * p.age + (p.sex === 'm' ? 5 : -161);
     const bmr = lbm ? 370 + 21.6 * lbm : mifflin;
     const method = lbm ? 'Katch–McArdle (uses your lean mass)' : 'Mifflin–St Jeor';
-    const factor = p.activity + 0.03 * p.days * Math.min(1.6, Math.max(0.6, p.trainMin / 75));
+    // Maintenance = resting burn x a daily-living multiplier (from steps) + the net cost of lifting + cardio.
+    // Lifting counts as about 3 METs above resting, roughly 3 kcal per kg per hour.
+    const liftDay = p.days * Math.min(p.trainMin, 150) / 60 * 3 * kg / 7;
     const cardioWeek = p.cardio.reduce((a, c) => a + cardioInfo(c, kg).kcal, 0);
     const cardioDay = cardioWeek / 7;
-    const tdee = bmr * factor + cardioDay;
-    const exKcalDay = p.days * p.trainMin * 5 / 7 + cardioDay; // ~5 kcal per minute of lifting + cardio, averaged over the week
+    const own = p.calib === 'custom' && p.maint >= 1200 && p.maint <= 6000; // the lifter's own known maintenance
+    const calib = p.calib === 'low' ? 0.93 : p.calib === 'high' ? 1.07 : 1;
+    const tdee = own ? p.maint : (bmr * p.activity + liftDay + cardioDay) * calib;
+    const factor = (tdee - cardioDay) / bmr;
+    const calibName = own ? 'Your own number' : p.calib === 'low' ? '−7%' : p.calib === 'high' ? '+7%' : 'None';
+    const exKcalDay = liftDay + cardioDay;
     const e = EXP_IDX[p.exp];
     const highBf = p.bf && ((p.sex === 'm' && p.bf > 25) || (p.sex === 'f' && p.bf > 33));
     const warnings = [];
@@ -937,7 +951,7 @@
       }
     }
     const meals = 4;
-    return { kg, lbm, bmr, method, factor, tdee, cardioDay, cardioWeek, target, protein, fat, carbs, ratePct, weeklyKg, label, warnings, ea,
+    return { kg, lbm, bmr, method, factor, calibName, tdee, cardioDay, cardioWeek, target, protein, fat, carbs, ratePct, weeklyKg, label, warnings, ea,
       styleName: MACRO_STYLES[style].n, after, cycle, fibre: r0(target * 14 / 1000), perMeal: r5(Math.min(protein / meals, Math.max(0.4 * kg, 25))), meals, cutPlan,
       waterRest: 0.035 * kg, waterTrain: 0.035 * kg + 0.75 * p.trainMin / 60 };
   }
@@ -1238,6 +1252,7 @@
             <tr><td>Formula</td><td>${esc(n.method)}</td></tr>
             <tr><td>Macro style</td><td>${esc(n.styleName)}</td></tr>
             <tr><td>Daily steps</td><td class="num">${fmt(p.steps)}</td></tr>
+            <tr><td>Estimate adjustment</td><td class="num">${esc(n.calibName)}</td></tr>
             <tr><td>Activity multiplier</td><td class="num">× ${n.factor.toFixed(2)}</td></tr>
             ${n.cardioWeek ? `<tr><td>Cardio (${fmt(n.cardioWeek)} kcal/week)</td><td class="num">+ ${fmt(n.cardioDay)} kcal/day</td></tr>` : ''}
             <tr><td>Maintenance (TDEE)</td><td class="num">${fmt(n.tdee)} kcal</td></tr>
@@ -1251,6 +1266,7 @@
           <li>${p.goal === 'cut' ? 'Losing slower than target for 2 weeks → cut 100–150 kcal (mostly carbs/fat) or add 2,000 steps.' : 'Gaining slower than target for 2–3 weeks → add 100–150 kcal.'}</li>
           <li>${p.goal === 'cut' ? 'Losing faster than target or strength dropping → add 100–150 kcal.' : 'Gaining faster than target or waist growing quickly → remove 100–150 kcal.'}</li>
           <li>Measure your waist at the navel weekly and take photos monthly.</li>
+          <li>Not sure about your maintenance? Eat your target for 2 to 3 weeks and compare your weekly average weight. Gaining means your real maintenance is lower: use the Calorie estimate setting.</li>
         </ul></div>
         <div><h3>Habits that matter</h3><ul class="tight">
           <li>Sleep 7–9 hours; no caffeine within ~9 h of bed (13 h for a big pre-workout).</li>
@@ -1521,6 +1537,8 @@
     const cur = document.querySelector('.tab[aria-selected="true"]');
     if (!cur || !vis[cur.id.replace('tab-', '')]) selectTab(['nutrition', 'training', 'progress'].find(t => vis[t]));
     $('scope-hint').textContent = { both: 'Calories, macros and a training plan.', nutrition: 'Only calories and macros. The form asks just what the numbers need.', training: 'Only the workout plan. Body measurements and food settings are hidden.' }[p.scope] || '';
+    $('maint').hidden = p.calib !== 'custom';
+    $('calib-hint').textContent = { std: 'Estimates are averages. If your weight drifts at the maintenance number, change this setting or use the Progress tab.', low: 'Lowers the maintenance estimate by 7%.', high: 'Raises the maintenance estimate by 7%.', custom: 'Enter your average daily maintenance, including lifting and cardio. Your own number beats any formula.' }[p.calib] || '';
     $('gym-hint').textContent = (GYMS[p.gym] || GYMS.realleader).hint;
     const sty = SPLIT_STYLES[p.split] || SPLIT_STYLES.auto;
     $('split-hint').textContent = sty.desc + ((sty.build ? !sty.build(p) : sty.plans && !sty.plans[p.days]) ? ' Not available with your current choices: the recommended split is used instead.' : '');
