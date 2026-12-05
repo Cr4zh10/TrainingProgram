@@ -34,6 +34,15 @@
   <!-- ================= FORM ================= -->
   <form id="form" class="panel form" autocomplete="off">
     <section class="block">
+      <h2>What do you want?</h2>
+      <div class="seg" role="radiogroup" aria-label="What do you want?">
+        <input type="radio" name="scope" id="scope-both" value="both" checked><label for="scope-both">Both</label>
+        <input type="radio" name="scope" id="scope-nut" value="nutrition"><label for="scope-nut">Nutrition</label>
+        <input type="radio" name="scope" id="scope-train" value="training"><label for="scope-train">Training</label>
+      </div>
+      <p class="hint" id="scope-hint"></p>
+    </section>
+    <section class="block">
       <div class="block-head">
         <h2>Lifter</h2>
         <div class="profile-row">
@@ -79,6 +88,9 @@
           <legend>Lifting days <span class="opt">tap to switch on/off · <span id="days-count">4 days</span></span></legend>
           <div id="day-list" class="chips days-chips"></div>
         </fieldset>
+        <div class="field span2"><label for="split">Training split</label>
+          <select id="split"><option value="auto" selected>Recommended for my days</option><option value="torso">Torso / Limbs — chest, back, shoulders and abs one day; legs and arms the next</option><option value="spec">Specialization — your split plus extra days for your priority muscles</option></select>
+          <p class="hint" id="split-hint"></p></div>
         <div class="field span2"><label for="session" id="session-label">Session length</label>
           <select id="session"><option value="45">45 min</option><option value="60">60 min</option><option value="75" selected>75 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="0">No limit</option></select></div>
         <div class="field span2"><label for="double">Train twice a day?</label>
@@ -89,6 +101,8 @@
           </select></div>
         <div class="field double-only" hidden><label for="pm-session">Evening session</label>
           <select id="pm-session"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="0">No limit</option></select></div>
+        <div class="field span2"><label for="finisher">Finisher (15 min)</label>
+          <select id="finisher"><option value="off" selected>No finisher</option><option value="two">Arms, calves and abs finisher on 2 days a week</option><option value="all">Arms, calves and abs finisher on every lifting day</option></select></div>
         <div class="field span2"><label for="steps">Daily steps outside the gym</label>
           <div class="pair"><input id="steps" type="number" min="500" max="30000" step="500" inputmode="numeric" value="6500"><select id="steps-preset" aria-label="Quick pick"><option value="">Quick pick…</option><option value="2500">2,500 · mostly sitting</option><option value="4000">4,000 · desk job</option><option value="6500">6,500 · light</option><option value="8000">8,000 · average</option><option value="10000">10,000 · active</option><option value="12500">12,500 · very active</option><option value="15000">15,000 · on your feet all day</option><option value="20000">20,000 · labour job</option></select></div>
           <p class="hint" id="steps-hint"></p></div>
@@ -100,6 +114,10 @@
       <fieldset class="weak joints">
         <legend>Joint-friendly mode <span class="opt">skip exercises that bother…</span></legend>
         <div id="joint-list" class="chips"></div>
+      </fieldset>
+      <fieldset class="weak joints">
+        <legend>Intensity techniques <span class="opt">optional: a harder last set on a few isolation exercises</span></legend>
+        <div id="tech-list" class="chips"></div>
       </fieldset>
     </section>
 
@@ -163,6 +181,6 @@
 </footer>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

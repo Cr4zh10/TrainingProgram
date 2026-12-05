@@ -232,6 +232,15 @@
   };
   Object.entries(JOINT_TAGS).forEach(([t, ids]) => ids.forEach(id => { (EX[id].j = EX[id].j || []).push(t); }));
 
+  // Optional intensity techniques: a harder last set on a few isolation exercises.
+  const TECHS = [['drop', 'Drop sets'], ['myo', 'Myo-reps'], ['partial', 'Lengthened partials']];
+  const TECH_TAG = { drop: 'Drop set', myo: 'Myo-reps', partial: 'Partials' };
+  const TECH_TEXT = {
+    drop: 'Last set: go to about 1 rep from failure, cut the weight by about 20–25%, and keep going to near failure. Repeat once more if you can.',
+    myo: 'Last set: one set of 12–20 reps close to failure, then 3–5 mini-sets of 3–5 reps with about 15 s rest. Stop when you cannot reach 3 reps.',
+    partial: 'Last set: after your last full rep, keep going with partial reps in the stretched (bottom) half of the range for 5–8 more reps.',
+  };
+
   // ---------------------------------------------------------------- Muscles & volume
   const MUSCLES = [
     ['chest', 'Chest'], ['lats', 'Lats (width)'], ['upperBack', 'Upper back'], ['traps', 'Traps'], ['quads', 'Quads'],
@@ -294,6 +303,38 @@
       days: [['Push A', 'Mon', PUSH], ['Pull A', 'Tue', [...PULL, 'abs']], ['Legs A', 'Wed', LOW], ['Push B', 'Thu', PUSH], ['Pull B', 'Fri', [...PULL, 'abs']], ['Legs B', 'Sat', LOW]] },
   };
 
+  // Torso / Limbs: torso days = chest, back, shoulders and abs; limb days = legs and arms.
+  const TORSO = ['chest', 'lats', 'upperBack', 'traps', 'frontDelts', 'sideDelts', 'rearDelts', 'abs'];
+  const LIMBS = ['quads', 'hamstrings', 'glutes', 'calves', 'biceps', 'triceps'];
+  const TORSO_LIMBS = {
+    3: { name: 'Torso / Limbs / Full body', why: 'Torso and limbs twice a week each: one dedicated day of each plus a full-body day.',
+      days: [['Torso', 'Mon', TORSO], ['Limbs', 'Wed', LIMBS], ['Full body', 'Fri', FULL]] },
+    4: { name: 'Torso / Limbs ×2', why: 'Every muscle 2× per week: torso days for chest, back and shoulders, limb days for legs and arms.',
+      days: [['Torso A', 'Mon', TORSO], ['Limbs A', 'Tue', LIMBS], ['Torso B', 'Thu', TORSO], ['Limbs B', 'Fri', LIMBS]] },
+    5: { name: 'Torso ×3 / Limbs ×2', why: 'Torso 3× and limbs 2× per week; the extra torso day gives chest, back and shoulders more room.',
+      days: [['Torso A', 'Mon', TORSO], ['Limbs A', 'Tue', LIMBS], ['Torso B', 'Wed', TORSO], ['Limbs B', 'Fri', LIMBS], ['Torso C', 'Sat', TORSO]] },
+    6: { name: 'Torso / Limbs ×3', why: 'Every muscle 3× per week with torso and limb days alternating: the highest frequency, so it needs good recovery.',
+      days: [['Torso A', 'Mon', TORSO], ['Limbs A', 'Tue', LIMBS], ['Torso B', 'Wed', TORSO], ['Limbs B', 'Thu', LIMBS], ['Torso C', 'Fri', TORSO], ['Limbs C', 'Sat', LIMBS]] },
+  };
+  // Split styles the lifter can choose. 'auto' is the recommended split for the number of lifting days.
+  const SPLIT_STYLES = {
+    auto: { name: 'Recommended for my days', desc: 'The split that suits your number of lifting days.', plans: null },
+    torso: { name: 'Torso / Limbs', desc: 'Torso days train chest, back, shoulders and abs; limb days train legs and arms. Works with 3 to 6 lifting days.', plans: TORSO_LIMBS },
+    spec: { name: 'Specialization', desc: 'Your recommended split plus one or two extra days that only train your priority muscles. Needs 3 to 6 lifting days and at least one priority muscle.', plans: null, build: specSplit },
+  };
+  const SPEC_EXTRA = [3, 4, 4]; // extra weekly sets a priority muscle gets from its own specialization day
+  function specSplit(p) {
+    const prio = [...new Set((p.weak || []).map(w => w === 'upperChest' ? 'chest' : w))].sort((x, y) => ORDER[x] - ORDER[y]);
+    if (!prio.length || p.days < 3 || p.days > 6) return null;
+    const k = p.days === 6 && prio.length >= 2 ? 2 : 1; // two specialization days only when there are priorities to share between them
+    const base = SPLITS[p.days - k];
+    const lists = k === 1 ? [prio] : [prio.filter((_, i) => i % 2 === 0), prio.filter((_, i) => i % 2 === 1)];
+    return { name: `${base.name} + specialization`, specDays: k,
+      why: k === 1 ? 'Your usual split plus one extra day that only trains your priority muscles, so they get more weekly sets and more frequency.'
+        : 'Your usual split plus two extra days that only train your priority muscles, so they get more weekly sets and more frequency.',
+      days: [...base.days, ...lists.map((l, i) => [k === 1 ? 'Specialization' : `Specialization ${'AB'[i]}`, 'Sat', l])] };
+  }
+
   const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const DEFAULT_DAYS = { 2: ['Mon', 'Thu'], 3: ['Mon', 'Wed', 'Fri'], 4: ['Mon', 'Tue', 'Thu', 'Fri'], 5: ['Mon', 'Tue', 'Wed', 'Fri', 'Sat'], 6: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 
@@ -332,7 +373,7 @@
   // translation (exercise names and coaching tips, equipment names) stays in English.
   // ---------------------------------------------------------------- Vietnamese
   const wkVi = s => s.replace(/ \/ week/g, ' / tuần');
-  const SESS_VI = { 'Full body': 'Toàn thân', Upper: 'Thân trên', Lower: 'Thân dưới', Push: 'Đẩy', Pull: 'Kéo', Legs: 'Chân' };
+  const SESS_VI = { Torso: 'Thân mình', Limbs: 'Tay chân', 'Full body': 'Toàn thân', Upper: 'Thân trên', Lower: 'Thân dưới', Push: 'Đẩy', Pull: 'Kéo', Legs: 'Chân' };
   const DAY_VI = { Mon: 'T2', Tue: 'T3', Wed: 'T4', Thu: 'T5', Fri: 'T6', Sat: 'T7', Sun: 'CN' };
   const VI = {
     exact: {
@@ -398,6 +439,35 @@
       'Newtech Wellness plate-loaded (M-Torture) and pin-loaded machines. Ranges differ between distributors, so check the ticks against what your gym actually has.': 'Máy gắn đĩa (M-Torture) và máy chọn tạ của Newtech Wellness. Dòng máy khác nhau giữa các nhà phân phối, nên hãy đối chiếu các ô đã chọn với những gì phòng tập của bạn thật sự có.',
       'Any brand: every machine type is ticked. Untick what your gym does not have.': 'Hãng bất kỳ: mọi loại máy đều được chọn sẵn. Hãy bỏ chọn những máy phòng tập của bạn không có.',
       'No machines: dumbbells, an adjustable bench, cables and a Smith machine only.': 'Không có máy: chỉ tạ đơn, ghế chỉnh góc, cáp và máy Smith.',
+      'Training split': 'Kiểu chia buổi tập', 'Recommended for my days': 'Đề xuất theo số ngày của tôi', 'Torso / Limbs': 'Thân mình / Tay chân',
+      'Torso / Limbs — chest, back, shoulders and abs one day; legs and arms the next': 'Thân mình / Tay chân — ngực, lưng, vai và bụng một ngày; chân và tay ngày kế tiếp',
+      'The split that suits your number of lifting days.': 'Kiểu chia phù hợp với số ngày tập tạ của bạn.',
+      'Torso days train chest, back, shoulders and abs; limb days train legs and arms. Works with 3 to 6 lifting days.': 'Ngày thân mình tập ngực, lưng, vai và bụng; ngày tay chân tập chân và tay. Dùng được với 3 đến 6 ngày tập tạ.',
+      
+      'Torso / Limbs / Full body': 'Thân mình / Tay chân / Toàn thân', 'Torso / Limbs ×2': 'Thân mình / Tay chân ×2', 'Torso ×3 / Limbs ×2': 'Thân mình ×3 / Tay chân ×2', 'Torso / Limbs ×3': 'Thân mình / Tay chân ×3',
+      'Torso and limbs twice a week each: one dedicated day of each plus a full-body day.': 'Thân mình và tay chân mỗi phần tập hai lần mỗi tuần: mỗi phần một ngày riêng cộng một ngày toàn thân.',
+      'Every muscle 2× per week: torso days for chest, back and shoulders, limb days for legs and arms.': 'Mỗi nhóm cơ tập 2 lần mỗi tuần: ngày thân mình cho ngực, lưng và vai; ngày tay chân cho chân và tay.',
+      'Torso 3× and limbs 2× per week; the extra torso day gives chest, back and shoulders more room.': 'Thân mình 3 lần và tay chân 2 lần mỗi tuần; ngày thân mình thêm giúp ngực, lưng và vai có thêm chỗ.',
+      'Every muscle 3× per week with torso and limb days alternating: the highest frequency, so it needs good recovery.': 'Mỗi nhóm cơ tập 3 lần mỗi tuần, ngày thân mình và tay chân xen kẽ: tần suất cao nhất nên cần phục hồi tốt.',
+      'Split not available with these choices': 'Kiểu chia này không dùng được với các lựa chọn hiện tại',
+      'Specialization': 'Chuyên biệt', 'Specialization — your split plus extra days for your priority muscles': 'Chuyên biệt — kiểu chia của bạn cộng thêm ngày cho nhóm cơ ưu tiên',
+      'Your recommended split plus one or two extra days that only train your priority muscles. Needs 3 to 6 lifting days and at least one priority muscle.': 'Kiểu chia đề xuất cộng thêm một hoặc hai ngày chỉ tập các nhóm cơ ưu tiên. Cần 3 đến 6 ngày tập tạ và ít nhất một nhóm cơ ưu tiên.',
+      'Your usual split plus one extra day that only trains your priority muscles, so they get more weekly sets and more frequency.': 'Kiểu chia thông thường cộng thêm một ngày chỉ tập các nhóm cơ ưu tiên, giúp chúng có nhiều set mỗi tuần và tần suất cao hơn.',
+      'Your usual split plus two extra days that only train your priority muscles, so they get more weekly sets and more frequency.': 'Kiểu chia thông thường cộng thêm hai ngày chỉ tập các nhóm cơ ưu tiên, giúp chúng có nhiều set mỗi tuần và tần suất cao hơn.',
+      'Intensity techniques': 'Kỹ thuật tăng cường độ', 'optional: a harder last set on a few isolation exercises': 'không bắt buộc: set cuối khó hơn ở vài bài isolation',
+      'Drop sets': 'Drop set', 'Drop set': 'Drop set', 'Myo-reps': 'Myo-reps', 'Lengthened partials': 'Lặp một phần ở vị trí giãn dài', 'Partials': 'Một phần',
+      'Last set: go to about 1 rep from failure, cut the weight by about 20–25%, and keep going to near failure. Repeat once more if you can.': 'Set cuối: tập tới khi còn khoảng 1 lần là thất bại, giảm mức tạ khoảng 20–25% rồi tiếp tục tới gần thất bại. Lặp lại thêm một lần nếu còn sức.',
+      'Last set: one set of 12–20 reps close to failure, then 3–5 mini-sets of 3–5 reps with about 15 s rest. Stop when you cannot reach 3 reps.': 'Set cuối: một set 12–20 lần gần thất bại, rồi 3–5 mini-set 3–5 lần, nghỉ khoảng 15 giây. Dừng khi không đạt nổi 3 lần.',
+      'Last set: after your last full rep, keep going with partial reps in the stretched (bottom) half of the range for 5–8 more reps.': 'Set cuối: sau lần lặp đầy đủ cuối cùng, tiếp tục lặp một phần ở nửa dưới (cơ giãn) của biên độ thêm 5–8 lần.',
+      'Marked last sets go closer to failure than normal. They count as the last set of that exercise and add about 1 to 2 minutes each. Use them in weeks 3 to 5 of the block, skip them in the deload week, and stop if your joints complain.': 'Các set cuối được đánh dấu tập gần thất bại hơn bình thường. Chúng tính là set cuối của bài đó và thêm khoảng 1–2 phút mỗi bài. Hãy dùng ở tuần 3 đến 5 của chu kỳ, bỏ qua trong tuần giảm tải và dừng lại nếu khớp bị khó chịu.',
+      'Finisher (15 min)': 'Phần kết (15 phút)', 'No finisher': 'Không có phần kết', 'Arms, calves and abs finisher on 2 days a week': 'Phần kết tay, bắp chân và bụng, 2 ngày mỗi tuần', 'Arms, calves and abs finisher on every lifting day': 'Phần kết tay, bắp chân và bụng, mỗi ngày tập tạ',
+      'Finisher': 'Phần kết', '· supersets: do each pair back to back': '· superset: làm liên tiếp từng cặp bài',
+      'A short superset circuit after the main session: biceps with triceps, then calves with abs. Do each pair back to back, then rest. Its sets count toward your weekly totals; skip it on days you are short of time or recovery.': 'Một vòng superset ngắn sau buổi chính: tay trước với tay sau, rồi bắp chân với bụng. Làm liên tiếp từng cặp rồi mới nghỉ. Các set này được tính vào tổng số set hằng tuần; hãy bỏ qua vào những ngày thiếu thời gian hoặc chưa phục hồi.',
+      'Finisher not added': 'Chưa thêm phần kết', 'The evening session already trains arms, calves and abs, so no finisher was added.': 'Buổi tối đã tập tay, bắp chân và bụng nên không thêm phần kết.',
+      'What do you want?': 'Bạn muốn gì?', 'Both': 'Cả hai', 'Nutrition': 'Dinh dưỡng',
+      'Calories, macros and a training plan.': 'Calo, macro và giáo án tập luyện.',
+      'Only calories and macros. The form asks just what the numbers need.': 'Chỉ calo và macro. Biểu mẫu chỉ hỏi những gì các con số cần.',
+      'Only the workout plan. Body measurements and food settings are hidden.': 'Chỉ giáo án tập luyện. Số đo cơ thể và cài đặt ăn uống được ẩn đi.',
       'Calories & macros': 'Calo & macro', 'Training plan': 'Giáo án tập', 'Progress': 'Tiến độ',
       'Targets come from published sports-science guidelines (ISSN, ACSM and hypertrophy meta-analyses). They are starting points: check your weekly average weight and adjust. Not medical advice — talk to a doctor if you have kidney, liver, heart or blood-sugar conditions.': 'Các mục tiêu dựa trên hướng dẫn khoa học thể thao đã công bố (ISSN, ACSM và các phân tích tổng hợp về phì đại cơ). Đây chỉ là điểm xuất phát: hãy theo dõi cân nặng trung bình mỗi tuần và điều chỉnh. Không phải lời khuyên y tế — hãy hỏi bác sĩ nếu bạn có bệnh về thận, gan, tim hoặc đường huyết.',
       // nutrition results
@@ -477,7 +547,7 @@
       'Direct sets only. Compound lifts add extra indirect work (pressing for triceps and front delts, rows for biceps, squats for glutes).': 'Chỉ tính set trực tiếp. Các bài compound còn cộng thêm tác động gián tiếp (đẩy cho tay sau và vai trước, kéo cho tay trước, squat cho mông).',
       'Your week': 'Tuần của bạn', 'Rest': 'Nghỉ', 'No cardio added': 'Chưa thêm cardio',
       'Add sessions in the Cardio section of the form. Incline walking and cycling are the easiest to recover from alongside lifting.': 'Hãy thêm buổi tập trong mục Cardio của biểu mẫu. Đi bộ lên dốc và đạp xe là hai loại dễ phục hồi nhất khi tập kèm tạ.',
-      ' · leg day: do it after lifting or 6+ h apart': ' · ngày tập chân: làm sau khi tập tạ hoặc cách ít nhất 6 giờ',
+      '· leg day: do it after lifting or 6+ h apart': '· ngày tập chân: làm sau khi tập tạ hoặc cách ít nhất 6 giờ',
       'Morning': 'Buổi sáng', 'Evening': 'Buổi tối', 'Evening · small muscles': 'Buổi tối · nhóm cơ nhỏ',
       'Exercise': 'Bài tập', 'Sets': 'Set', 'Reps': 'Số lần', 'RIR': 'RIR',
       '6-week block': 'Chu kỳ 6 tuần', 'Deload: half the sets, 3–4 RIR': 'Giảm tải: một nửa số set, 3–4 RIR', 'Deload: 1 set per exercise, 3 RIR': 'Giảm tải: 1 set mỗi bài, 3 RIR', '1–2 RIR: find your weights': '1–2 RIR: tìm mức tạ phù hợp',
@@ -513,8 +583,8 @@
       [/^(Stationary bike|Elliptical|Stair climber|Rowing machine) \((easy|moderate|hard)\)$/, (m, n, l) => `${trStr(n)} (${{ easy: 'nhẹ', moderate: 'vừa', hard: 'nặng' }[l]})`],
       [/^\+ (\d+) min cardio$/, '+ $1 phút cardio'], [/^\+ ([\d,]+) kcal\/day$/, '+ $1 kcal/ngày'], [/^Cardio \(([\d,]+) kcal\/week\)$/, 'Cardio ($1 kcal/tuần)'],
       [/^(\d+) min · ([\d.]+) (mph|km\/h) · ([\d.]+)% incline$/, '$1 phút · $2 $3 · dốc $4%'],
-      [/^(\d+) min moderate and (\d+) min vigorous\. Health guidelines suggest 150–300 min of moderate or 75–150 min of vigorous activity per week\. These calories are already added to your daily calorie target\.$/, '$1 phút vừa và $2 phút nặng. Khuyến nghị sức khỏe là 150–300 phút vận động vừa hoặc 75–150 phút vận động nặng mỗi tuần. Số calo này đã được cộng vào mục tiêu calo hằng ngày.'],
-      [/^Cardio: (\d+) min\/week \(≈ ([\d,]+) kcal\)$/, 'Cardio: $1 phút/tuần (≈ $2 kcal)'],
+      [/^(\d+) min moderate and (\d+) min vigorous\. Health guidelines suggest 150–300 min of moderate or 75–150 min of vigorous activity per week\.( These calories are already added to your daily calorie target\.)?$/, (m, a2, b2, tail) => `${a2} phút vừa và ${b2} phút nặng. Khuyến nghị sức khỏe là 150–300 phút vận động vừa hoặc 75–150 phút vận động nặng mỗi tuần.${tail ? ' Số calo này đã được cộng vào mục tiêu calo hằng ngày.' : ''}`],
+      [/^Cardio: (\d+) min\/week \(≈ ([\d,]+) kcal\)$/, 'Cardio: $1 phút/tuần (≈ $2 kcal)'], [/^Cardio: (\d+) min\/week$/, 'Cardio: $1 phút/tuần'],
       [/^Counts as × ([\d.]+) on your resting burn, before lifting and cardio\. Use your weekly average and leave out the treadmill sessions you add below\.$/, 'Tính là × $1 trên năng lượng nghỉ, chưa tính tập tạ và cardio. Hãy dùng số trung bình mỗi tuần và không tính các buổi chạy bộ bạn thêm ở bên dưới.'],
       [/^Your (Cut|Maingain|Bulk) targets$/, 'Mục tiêu $1 của bạn'], [/^(.+)'s (Cut|Maingain|Bulk) targets$/, 'Mục tiêu $2 của $1'],
       [/^Lose about ([\d.]+)% of body weight per week \(held back by the minimum-intake floor\)$/, 'Giảm khoảng $1% cân nặng mỗi tuần (bị giới hạn bởi mức nạp tối thiểu)'],
@@ -533,7 +603,7 @@
       [/^Lifting day \((\d+) per week\)$/, 'Ngày tập tạ ($1 ngày/tuần)'], [/^Rest day \((\d+) per week\)$/, 'Ngày nghỉ ($1 ngày/tuần)'],
       [/^(\d)-day (.+)$/, (m, n, name) => `${n} ngày · ${trStr(name)}`],
       [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) · (.+)$/, (m, d, name) => `${DAY_VI[d]} · ${trStr(name)}`],
-      [/^(2 sessions · )?(\d+) sets · ~(\d+) min( \+ cardio)?$/, (m, two, s, mins, c) => `${two ? '2 buổi · ' : ''}${s} set · ~${mins} phút${c ? ' + cardio' : ''}`],
+      [/^(2 sessions · )?(\d+) sets · ~(\d+) min( \+ cardio)?( \+ finisher)?$/, (m, two, s, mins, c, f) => `${two ? '2 buổi · ' : ''}${s} set · ~${mins} phút${c ? ' + cardio' : ''}${f ? ' + phần kết' : ''}`],
       [/^Priority: (.+)$/, (m, l) => `Ưu tiên: ${trList(l)}`], [/^Joint-friendly mode: (.+)$/, (m, l) => `Chế độ thân thiện với khớp: ${trList(l)}`],
       [/^Delts, arms, calves and abs move to a short evening session, so the morning session has more time for the big lifts\. Leave at least 6 hours between sessions and eat a protein meal \(≈ (\d+) g\) in between\.$/, 'Vai, tay, bắp chân và bụng chuyển sang buổi tối ngắn, nhờ đó buổi sáng có nhiều thời gian hơn cho các bài nặng. Cách nhau ít nhất 6 tiếng giữa hai buổi và ăn một bữa có protein (≈ $1 g) ở giữa.'],
       [/^Each day's volume is shared between a morning and an evening session, so every set is done fresher\. Leave at least 6 hours between sessions and eat a protein meal \(≈ (\d+) g\) in between\.$/, 'Khối lượng mỗi ngày được chia cho buổi sáng và buổi tối, nên mọi set đều tập khi còn khỏe hơn. Cách nhau ít nhất 6 tiếng giữa hai buổi và ăn một bữa có protein (≈ $1 g) ở giữa.'],
@@ -550,6 +620,9 @@
       [/^Your trend is (.+) against a target of (.+)\. Keep your calories where they are\.$/, (m, a, b) => `Xu hướng của bạn là ${wkVi(a)} so với mục tiêu ${wkVi(b)}. Hãy giữ nguyên calo.`],
       [/^Current adjustment: ([+−]\d+) kcal a day$/, 'Điều chỉnh hiện tại: $1 kcal mỗi ngày'],
       [/^(.+) machines — (upper|lower) body$/, (m, b, w) => `Máy ${b} — thân ${w === 'upper' ? 'trên' : 'dưới'}`], [/^Gym: (.+)$/, (m, n) => `Phòng tập: ${trStr(n)}`],
+      [/^(.+) needs 3 to 6 lifting days( and at least one priority muscle)?, so the recommended split was used instead\.$/, (m, n, pr) => `${trStr(n)} cần 3 đến 6 ngày tập tạ${pr ? ' và ít nhất một nhóm cơ ưu tiên' : ''}, nên đã dùng kiểu chia đề xuất.`],
+      [/^(.+\.) Not available with your current choices: the recommended split is used instead\.$/, (m, d) => `${trStr(d)} Không dùng được với lựa chọn hiện tại: sẽ dùng kiểu chia đề xuất.`],
+      [/^(.+) \+ specialization$/, (m, n) => `${trStr(n)} + chuyên biệt`], [/^Finisher · ~(\d+) min$/, 'Phần kết · ~$1 phút'],
       [/^Saved (.+)$/, 'Đã lưu $1'], [/^Loaded (.+)$/, 'Đã tải $1'], [/^Deleted (.+)$/, 'Đã xóa $1'], [/^Switched to (Bulk|Maingain) targets$/, 'Đã chuyển sang mục tiêu $1'],
     ],
     units: s => s.replace(/\bmin\b/g, 'phút').replace(/\bsets\b/g, 'set').replace(/\bweeks\b/g, 'tuần').replace(/\bweek\b/g, 'tuần').replace(/\bdays\b/g, 'ngày').replace(/\bday\b/g, 'ngày').replace(/\bper\b/g, 'mỗi'),
@@ -605,6 +678,15 @@
   const $ = id => document.getElementById(id);
   const parseJson = (s, d) => { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : d; } catch (_) { return d; } };
   let lastPlan = null;
+  // 'What do you want?' hides the form fields and result tabs that the choice does not need
+  let SCOPE_NUT = [], SCOPE_TRAIN = [];
+  function buildScopeLists() {
+    const box = id => $(id).closest('.field, fieldset');
+    SCOPE_NUT = ['sex', 'age', 'height-cm', 'height-ft', 'weight', 'bf', 'steps', 'cycle'].map(box)
+      .concat([document.querySelector('.cut-only'), document.querySelector('fieldset.macro')]);
+    SCOPE_TRAIN = ['gym', 'style', 'split', 'double', 'pm-session', 'finisher', 'weak-list', 'joint-list', 'tech-list'].map(box)
+      .concat([document.querySelector('details.equip')]);
+  }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const r0 = n => Math.round(n);
   const r5 = n => Math.round(n / 5) * 5;
@@ -619,6 +701,10 @@
   function buildWeakChips() {
     $('weak-list').innerHTML = WEAK_OPTIONS.map(([id, label]) =>
       `<label class="chip"><input type="checkbox" id="weak-${id}" value="${id}"><span>${esc(label)}</span></label>`).join('');
+  }
+  function buildTechChips() {
+    $('tech-list').innerHTML = TECHS.map(([id, label]) =>
+      `<label class="chip"><input type="checkbox" value="${id}"><span>${esc(label)}</span></label>`).join('');
   }
   function buildJointChips() {
     $('joint-list').innerHTML = JOINTS.map(([id, label]) =>
@@ -696,7 +782,9 @@
       double: $('double').value, pmSession: +$('pm-session').value,
       trainMin: (+$('session').value || 75) + ($('double').value !== 'off' ? (+$('pm-session').value || 45) : 0),
       steps, activity: stepFactor(steps),
-      gym: $('gym').value,
+      scope: (document.querySelector('input[name="scope"]:checked') || {}).value || 'both',
+      gym: $('gym').value, split: $('split').value,
+      tech: [...document.querySelectorAll('#tech-list input:checked')].map(i => i.value), finisher: $('finisher').value,
       joints: [...document.querySelectorAll('#joint-list input:checked')].map(i => i.value),
       swaps: parseJson($('swaps').value, {}),
       cycle: $('cycle').value,
@@ -725,7 +813,11 @@
     setTrainDays(Array.isArray(s.trainDays) && s.trainDays.length ? s.trainDays : (DEFAULT_DAYS[s.days] || DEFAULT_DAYS[4]));
     renderCardioRows(Array.isArray(s.cardio) ? s.cardio : [], s.units || 'metric');
     const gymId = GYMS[s.gym] ? s.gym : 'realleader';
+    $('scope-' + ({ nutrition: 'nut', training: 'train' }[s.scope] || 'both')).checked = true;
     $('gym').value = gymId;
+    $('split').value = SPLIT_STYLES[s.split] ? s.split : 'auto';
+    document.querySelectorAll('#tech-list input').forEach(i => { i.checked = (s.tech || []).includes(i.value); });
+    $('finisher').value = ['two', 'all'].includes(s.finisher) ? s.finisher : 'off';
     let eq = Array.isArray(s.equip) ? s.equip.slice() : null;
     if (eq && !s.gym && eq.includes('pec_fly') && !eq.includes('rear_delt')) eq.push('rear_delt'); // saved before the rear-delt machine was split out
     buildEquipment(gymId, eq);
@@ -855,9 +947,10 @@
     const e = EXP_IDX[p.exp];
     const weak = new Set(p.weak.map(w => w === 'upperChest' ? 'chest' : w));
     const out = {};
+    const spec = p.split === 'spec' && specSplit(p);
     for (const [m] of MUSCLES) {
       let s = BASE_SETS[m][e];
-      if (weak.has(m)) s = WEAK_FLOOR[m] ? WEAK_FLOOR[m][e] : s + WEAK_BONUS[e];
+      if (weak.has(m)) { s = WEAK_FLOOR[m] ? WEAK_FLOOR[m][e] : s + WEAK_BONUS[e]; if (spec) s = Math.min(24, s + SPEC_EXTRA[e]); }
       else if (p.goal === 'cut' && s > 0) s = Math.max(2, Math.round(s * 0.85));
       out[m] = s;
     }
@@ -868,7 +961,9 @@
 
   function buildPlan(p) {
     const { sets, weak } = weeklySets(p);
-    const split = SPLITS[p.days];
+    const style = SPLIT_STYLES[p.split] || SPLIT_STYLES.auto;
+    const custom = style.build ? style.build(p) : (style.plans && style.plans[p.days]);
+    const split = custom || SPLITS[p.days];
     const mode = p.double || 'off'; // off | split | small
     // a session length of 0 means "no limit": nothing is trimmed for time
     const amLim = p.session > 0 ? p.session : Infinity, pmLim = p.pmSession > 0 ? p.pmSession : Infinity;
@@ -937,6 +1032,8 @@
 
     // 3) pick exercises
     const occ = {};
+    let techCounter = 0;
+    const techSel = new Set(p.tech || []);
     const missing = new Set();
     const fewEx = new Set();
     for (const [si, sess] of sessions.entries()) {
@@ -989,6 +1086,19 @@
         it.alts = [...cand.filter(id => full.indexOf(id) > at), ...cand.filter(id => full.indexOf(id) < at)];
       }
 
+      // intensity techniques: up to 2 isolation exercises per session (priority muscles first), rotating through the chosen techniques
+      if (techSel.size) {
+        const order = ['drop', 'myo', 'partial'].filter(t => techSel.has(t));
+        let n = 0;
+        for (const it of items.filter(x => EX[x.id].k === 'i').sort((x, y) => y.weak - x.weak)) {
+          if (n >= 2) break;
+          const ex = EX[it.id];
+          const ok = order.filter(t => t !== 'drop' || (!ex.eq.includes('db') && !ex.eq.includes('smith'))); // weights are easy to drop on machines and cables only
+          if (!ok.length) continue;
+          it.tech = ok[techCounter % ok.length]; techCounter++; n++;
+        }
+      }
+
       // 4) morning / evening
       sess.am = []; sess.pm = [];
       if (mode === 'small') items.forEach(it => sess[partOf(it.m)].push(it));
@@ -1009,8 +1119,39 @@
       sess.totalSets = sess.amSets + sess.pmSets;
       sess.minutes = sess.amMin + sess.pmMin;
     }
+    // optional 15-minute finisher: biceps + triceps superset, then calves + abs superset
+    let finSkipped = false;
+    if (p.finisher && p.finisher !== 'off') {
+      if (mode === 'small') finSkipped = true; // the evening session already trains the small muscles
+      else {
+        const n = sessions.length;
+        const which = new Set(p.finisher === 'all' ? sessions.map((_, i) => i) : [0, Math.min(n - 1, Math.round(n / 2))]);
+        let fk = 0;
+        [...which].sort((x, y) => x - y).forEach(si => {
+          const sess = sessions[si];
+          const inSession = new Set(sess.items.map(x => x.id));
+          const pick = (m, k) => {
+            const L = LISTS[m];
+            const list = [...new Set([...L.p, ...L.s])].filter(usable);
+            const free = list.filter(id => !inSession.has(id));
+            const pool = free.length ? free : list;
+            return pool.length ? pool[k % pool.length] : null;
+          };
+          const items = [];
+          [['biceps', 'A1'], ['triceps', 'A2'], ['calves', 'B1'], ['abs', 'B2']].forEach(([m, label]) => {
+            const id = pick(m, fk);
+            if (id) items.push({ m, id, label, sets: (label[0] === 'A' ? 3 : 2) + (weak.has(m) ? 1 : 0) }); // about 15 minutes with the supersets
+          });
+          fk++;
+          if (items.length) { const sets = items.reduce((x, y) => x + y.sets, 0); sess.finisher = { items, sets, min: Math.round(2 + 1.3 * sets) }; }
+        });
+      }
+    }
     const finalSets = {};
-    for (const sess of sessions) for (const it of sess.items) finalSets[it.m] = (finalSets[it.m] || 0) + it.sets;
+    for (const sess of sessions) {
+      for (const it of sess.items) finalSets[it.m] = (finalSets[it.m] || 0) + it.sets;
+      if (sess.finisher) for (const it of sess.finisher.items) finalSets[it.m] = (finalSets[it.m] || 0) + it.sets;
+    }
     const overTime = [];
     for (const sess of sessions) {
       if (mode === 'split') { if (sess.minutes > amLim + pmLim + 2) overTime.push(sess.name); }
@@ -1019,7 +1160,7 @@
         if (sess.pmMin > pmLim + 2) overTime.push(sess.name + ' (evening)');
       }
     }
-    return { split, mode, sessions, finalSets, weak, trimmed, overTime, fewEx: [...fewEx], lost: [...new Set(lost)], missing: [...missing] };
+    return { split, splitFallback: p.split !== 'auto' && !custom, finSkipped, mode, sessions, finalSets, weak, trimmed, overTime, fewEx: [...fewEx], lost: [...new Set(lost)], missing: [...missing] };
   }
 
   // ---------------------------------------------------------------- Render
@@ -1059,7 +1200,7 @@
         <ul class="tight">
           <li>Step calories up over 1 to 2 weeks (about 100–200 kcal a week, mostly carbs) instead of jumping straight to the new number.</li>
           <li>Hold maintenance for 2 to 4 weeks first if you feel run down, then move to Maingain or a Lean bulk.</li>
-          <li>Keep training: switch the goal above and the plan gives every muscle its full weekly sets back (cut plans trim non-priority muscles by about 15%). Start a fresh 6-week block at about 3 RIR with last block's weights, then keep using double progression and add weight whenever you reach the top of the rep range.</li>
+          ${p.scope === 'nutrition' ? '' : `<li>Keep training: switch the goal above and the plan gives every muscle its full weekly sets back (cut plans trim non-priority muscles by about 15%). Start a fresh 6-week block at about 3 RIR with last block's weights, then keep using double progression and add weight whenever you reach the top of the rep range.</li>`}
           <li>Strength should climb as calories return. If weight rises faster than the rate above, remove 100–150 kcal.</li>
         </ul>
       </div>` : '';
@@ -1135,6 +1276,10 @@
       const longest = Math.max(...mins), avg = Math.round(mins.reduce((x, y) => x + y, 0) / mins.length);
       notes.push({ soft: true, t: 'No time limit', d: `Nothing is trimmed for time. Sessions average about ${avg} min, the longest about ${longest} min.${longest > 120 ? ' Sessions over about 2 hours usually mean the late sets are done tired; consider another training day, fewer priorities, or splitting the day into two sessions.' : ''}` });
     }
+    if (p.tech && p.tech.length) notes.push({ soft: true, t: 'Intensity techniques', d: 'Marked last sets go closer to failure than normal. They count as the last set of that exercise and add about 1 to 2 minutes each. Use them in weeks 3 to 5 of the block, skip them in the deload week, and stop if your joints complain.' });
+    if (plan.finSkipped) notes.push({ soft: true, t: 'Finisher not added', d: 'The evening session already trains arms, calves and abs, so no finisher was added.' });
+    else if (p.finisher && p.finisher !== 'off') notes.push({ soft: true, t: 'Finisher', d: 'A short superset circuit after the main session: biceps with triceps, then calves with abs. Do each pair back to back, then rest. Its sets count toward your weekly totals; skip it on days you are short of time or recovery.' });
+    if (plan.splitFallback) notes.push({ soft: true, t: 'Split not available with these choices', d: `${(SPLIT_STYLES[p.split] || {}).name} needs 3 to 6 lifting days${p.split === 'spec' ? ' and at least one priority muscle' : ''}, so the recommended split was used instead.` });
     if (p.weak.length > 4) notes.push({ soft: true, t: 'Lots of priorities', d: 'Priority muscles are never trimmed and each gets extra sets, so sessions get long and recovery gets harder. If it feels like too much, keep 3 to 4 priorities or add a training day.' });
     if (p.goal === 'cut') notes.push({ soft: true, t: 'Cut volume', d: 'While you cut, muscles that are not priorities get about 15% fewer weekly sets. Priority muscles keep full volume. Switch the goal to Maingain or Bulk to get full volume back.' });
     if (plan.trimmed) notes.push({ soft: true, t: 'Some sets were trimmed to fit your session length', d: 'Non-priority muscles lost a few sets. Choose a longer session or more days to train everything at full volume.' });
@@ -1151,7 +1296,7 @@
 
     const rows = list => list.map(it => {
       const x = EX[it.id];
-      return `<tr><td class="ex"><b><span class="tag m">${esc(MUSCLE_LABEL[it.m])}</span>${esc(x.n)}${it.weak ? '<span class="tag weak">Priority</span>' : ''}${it.alts && it.alts.length ? `<button type="button" class="swap" data-swap="${esc(it.key)}" title="Swap exercise">Swap</button>` : ''}</b><span class="note">${esc(x.t)}</span></td>
+      return `<tr><td class="ex"><b><span class="tag m">${esc(MUSCLE_LABEL[it.m])}</span>${esc(x.n)}${it.weak ? '<span class="tag weak">Priority</span>' : ''}${it.tech ? `<span class="tag tech">${TECH_TAG[it.tech]}</span>` : ''}${it.alts && it.alts.length ? `<button type="button" class="swap" data-swap="${esc(it.key)}" title="Swap exercise">Swap</button>` : ''}</b><span class="note">${esc(x.t)}</span>${it.tech ? `<span class="note tech-note"><b>${TECH_TAG[it.tech]}</b> ${esc(TECH_TEXT[it.tech])}</span>` : ''}</td>
         <td class="num">${it.sets}</td><td class="num">${x.r}</td><td class="num">${rir[x.k]}</td><td class="num">${rest[x.k]}</td></tr>`;
     }).join('');
     const subhead = (label, sets, min) => `<tr class="subhead"><td colspan="5"><span>${label}</span><span class="meta">${sets} sets · ~${min} min</span></td></tr>`;
@@ -1162,8 +1307,13 @@
         ${list.map(c => {
           const info = cardioInfo(c, p.weightKg);
           const detail = CARDIO_TYPES[c.type]?.tread ? `${speedTxt(c)} · ${c.incline}% incline` : '';
-          return `<div class="cardio-line"><b>${esc(info.name)}</b><span>${c.min} min${detail ? ' · ' + detail : ''}</span><span class="num">≈ ${fmt(info.kcal)} kcal · ${info.met.toFixed(1)} METs</span></div>`;
+          return `<div class="cardio-line"><b>${esc(info.name)}</b><span>${c.min} min${detail ? ' · ' + detail : ''}</span><span class="num">${p.scope === 'training' ? '' : `≈ ${fmt(info.kcal)} kcal · `}${info.met.toFixed(1)} METs</span></div>`;
         }).join('')}</div>`;
+    const finBlock = f => `<div class="cardio-block fin-block"><div class="cardio-title fin-title">Finisher · ~${f.min} min<span class="note"> · supersets: do each pair back to back</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>RIR</th><th>Rest</th></tr></thead><tbody>${f.items.map(it => {
+          const x = EX[it.id];
+          return `<tr><td class="ex"><b><span class="tag m">${it.label}</span>${esc(x.n)}</b></td><td class="num">${it.sets}</td><td class="num">${x.r}</td><td class="num">${rir.i}</td><td class="num">${it.label.endsWith('1') ? '0 s' : '60–90 s'}</td></tr>`;
+        }).join('')}</tbody></table></div></div>`;
     const isLegDay = s => s && s.items.some(it => it.m === 'quads' || it.m === 'hamstrings');
     const days = WEEK.map(d => {
       const s = plan.sessions.find(x => x.day === d);
@@ -1179,11 +1329,11 @@
         : rows(s.am);
       return `
       <article class="day">
-        <div class="day-head"><h3>${esc(s.day)} · ${esc(s.name)}</h3><span class="meta">${two ? '2 sessions · ' : ''}${s.totalSets} sets · ~${s.minutes} min${cardio.length ? ' + cardio' : ''}</span></div>
+        <div class="day-head"><h3>${esc(s.day)} · ${esc(s.name)}</h3><span class="meta">${two ? '2 sessions · ' : ''}${s.totalSets} sets · ~${s.minutes} min${cardio.length ? ' + cardio' : ''}${s.finisher ? ' + finisher' : ''}</span></div>
         <div class="tbl-wrap"><table>
           <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>RIR</th><th>Rest</th></tr></thead>
           <tbody>${body}</tbody></table></div>
-        ${cardioBlock(cardio, isLegDay(s))}
+        ${s.finisher ? finBlock(s.finisher) : ''}${cardioBlock(cardio, isLegDay(s))}
       </article>`;
     }).join('');
     const weekStrip = `<div class="week">${WEEK.map(d => {
@@ -1195,7 +1345,7 @@
     const vigMin = p.cardio.reduce((a, c) => a + (cardioInfo(c, p.weightKg).vigorous ? c.min : 0), 0);
     const cardioKcal = p.cardio.reduce((a, c) => a + cardioInfo(c, p.weightKg).kcal, 0);
     const cardioNote = cardioMin
-      ? `<div class="callout"><b>Cardio: ${cardioMin} min/week (≈ ${fmt(cardioKcal)} kcal)</b>${cardioMin - vigMin} min moderate and ${vigMin} min vigorous. Health guidelines suggest 150–300 min of moderate or 75–150 min of vigorous activity per week. These calories are already added to your daily calorie target.</div>`
+      ? `<div class="callout"><b>Cardio: ${cardioMin} min/week${p.scope === 'training' ? '' : ` (≈ ${fmt(cardioKcal)} kcal)`}</b>${cardioMin - vigMin} min moderate and ${vigMin} min vigorous. Health guidelines suggest 150–300 min of moderate or 75–150 min of vigorous activity per week.${p.scope === 'training' ? '' : ' These calories are already added to your daily calorie target.'}</div>`
       : `<div class="callout"><b>No cardio added</b>Add sessions in the Cardio section of the form. Incline walking and cycling are the easiest to recover from alongside lifting.</div>`;
     const doubleTip = plan.mode === 'off' ? '' : `<div class="callout"><b>${plan.mode === 'small' ? 'Evening small-muscle sessions' : 'Two sessions on training days'}</b>${plan.mode === 'small'
       ? 'Delts, arms, calves and abs move to a short evening session, so the morning session has more time for the big lifts.'
@@ -1363,7 +1513,17 @@
     const n = p.weak.length;
     document.querySelectorAll('#weak-list input').forEach(i => { i.disabled = !i.checked && n >= MAX_WEAK; });
     $('equip-count').textContent = `${p.equip.length}/${ALL_EQUIP.length}`;
+    SCOPE_NUT.forEach(el => el.classList.toggle('scope-hide', p.scope === 'training'));
+    SCOPE_TRAIN.forEach(el => el.classList.toggle('scope-hide', p.scope === 'nutrition'));
+    document.querySelectorAll('.c-est').forEach(el => el.classList.toggle('scope-hide', p.scope === 'training'));
+    const vis = { nutrition: p.scope !== 'training', training: p.scope !== 'nutrition', progress: p.scope !== 'training' };
+    ['nutrition', 'training', 'progress'].forEach(t => { $('tab-' + t).classList.toggle('scope-hide', !vis[t]); $('panel-' + t).classList.toggle('scope-hide', !vis[t]); });
+    const cur = document.querySelector('.tab[aria-selected="true"]');
+    if (!cur || !vis[cur.id.replace('tab-', '')]) selectTab(['nutrition', 'training', 'progress'].find(t => vis[t]));
+    $('scope-hint').textContent = { both: 'Calories, macros and a training plan.', nutrition: 'Only calories and macros. The form asks just what the numbers need.', training: 'Only the workout plan. Body measurements and food settings are hidden.' }[p.scope] || '';
     $('gym-hint').textContent = (GYMS[p.gym] || GYMS.realleader).hint;
+    const sty = SPLIT_STYLES[p.split] || SPLIT_STYLES.auto;
+    $('split-hint').textContent = sty.desc + ((sty.build ? !sty.build(p) : sty.plans && !sty.plans[p.days]) ? ' Not available with your current choices: the recommended split is used instead.' : '');
     document.querySelectorAll('#day-list input').forEach(i => { i.disabled = !i.checked && p.days >= 6; });
     $('days-count').textContent = `${p.days} day${p.days === 1 ? '' : 's'}`;
   }
@@ -1415,6 +1575,8 @@
   function init() {
     buildWeakChips();
     buildJointChips();
+    buildTechChips();
+    buildScopeLists();
     buildDayChips();
     buildEquipment('realleader');
     renderCardioRows([], $('units').value);

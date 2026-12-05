@@ -240,3 +240,14 @@ ul.tight { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-si
 }
 
 .lang-select { width: auto; padding: 7px 10px; font-size: .85rem; }
+
+/* Intensity techniques and finisher */
+.tag.tech { background: var(--accent); color: var(--accent-ink); }
+.tech-note { display: block; margin-top: 2px; }
+.tech-note b { display: inline; color: var(--accent); }
+.fin-title { color: var(--accent); }
+.fin-block .tbl-wrap { margin: 0 -4px; }
+
+/* 'What do you want?': hide what the choice does not need */
+.scope-hide { display: none !important; }
+@media print { .out.scope-hide, #panel-progress { display: none !important; } }
