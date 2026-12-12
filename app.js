@@ -378,7 +378,7 @@
   const VI = {
     exact: {
       'Calories, macros and a weak-point training plan built around our gym\'s machines.': 'Calo, macro và giáo án tập trung vào điểm yếu, xây dựng theo máy móc của phòng tập.',
-      'Copy share link': 'Sao chép liên kết chia sẻ', 'Print plan': 'In giáo án', 'Language': 'Ngôn ngữ',
+      'Copy share link': 'Sao chép liên kết chia sẻ', 'Export': 'Xuất', 'Import': 'Nhập', 'Download this lifter and weigh-ins as a file': 'Tải hồ sơ và cân nặng về dưới dạng tệp', 'Load a lifter file exported earlier': 'Nạp tệp hồ sơ đã xuất trước đó', 'Print plan': 'In giáo án', 'Language': 'Ngôn ngữ',
       'Theme: Auto': 'Giao diện: Tự động', 'Theme: Light': 'Giao diện: Sáng', 'Theme: Dark': 'Giao diện: Tối',
       // lifter
       'Lifter': 'Người tập', 'Saved lifters': 'Người tập đã lưu', 'Saved lifters…': 'Người tập đã lưu…', 'Save': 'Lưu', 'Delete': 'Xóa', 'Remove': 'Xóa',
@@ -1727,6 +1727,55 @@
     $('profile-select').addEventListener('change', () => {
       const s = loadProfiles()[$('profile-select').value];
       if (s) { writeState(s); update(); toast(`Loaded ${s.name}`); }
+    });
+
+    // ---- Export / import a lifter (profile + weigh-ins) as a small .json file
+    $('btn-export').addEventListener('click', () => {
+      const p = readState();
+      const nm = (p.name || '').trim();
+      const log = loadLog().filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && isFinite(e.w));
+      const data = { app: 'plate-planner', version: 1, exported: todayStr(), profile: p, weights: log };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'plate-planner-' + ((nm || 'lifter').replace(/[^\p{L}\p{N}_-]+/gu, '-').toLowerCase()) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast(`Exported ${nm || 'lifter'}`);
+    });
+    $('btn-import').addEventListener('click', () => $('import-file').click());
+    $('import-file').addEventListener('change', () => {
+      const f = $('import-file').files && $('import-file').files[0];
+      $('import-file').value = '';
+      if (!f) return;
+      if (f.size > 1e6) { toast('That file is too big to be a lifter file.'); return; }
+      const rd = new FileReader();
+      rd.onerror = () => toast('Could not read that file.');
+      rd.onload = () => {
+        let d = null;
+        try { d = JSON.parse(String(rd.result)); } catch (_) { d = null; }
+        const p = d && d.app === 'plate-planner' && d.profile && typeof d.profile === 'object' ? d.profile : null;
+        if (!p) { toast("That isn't a Plate Planner lifter file."); return; }
+        p.name = String(p.name || f.name.replace(/\.json$/i, '').replace(/^plate-planner-/, '') || 'Imported').slice(0, 30);
+        writeState(p);
+        const s = readState(); s.name = p.name;
+        const all = loadProfiles(); all[s.name] = s; saveProfiles(all);
+        try { // merge weigh-ins by date (imported value wins)
+          const logs = JSON.parse(localStorage.getItem(WLOG_KEY) || '{}');
+          const byDate = {};
+          (Array.isArray(logs[s.name]) ? logs[s.name] : []).forEach(e => { if (e && e.d) byDate[e.d] = e; });
+          (Array.isArray(d.weights) ? d.weights : []).forEach(e => {
+            if (e && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && isFinite(e.w) && e.w > 20 && e.w < 400) byDate[e.d] = { d: e.d, w: +e.w };
+          });
+          logs[s.name] = Object.values(byDate).sort((x, y) => (x.d < y.d ? -1 : 1));
+          localStorage.setItem(WLOG_KEY, JSON.stringify(logs));
+        } catch (_) { /* storage blocked */ }
+        refreshProfiles(s.name);
+        update();
+        toast(`Imported ${s.name}`);
+      };
+      rd.readAsText(f);
     });
     $('btn-share').addEventListener('click', () => {
       const url = location.href.split('#')[0] + '#p=' + encodeState(readState());

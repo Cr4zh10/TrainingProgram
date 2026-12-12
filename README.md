@@ -7,6 +7,7 @@ A free, single-page website that builds a personal plan for you and your friends
 - **Pick your own lifting days** (2–6, any weekdays), **twice-a-day** options, and a **science-based** 2-sets-per-exercise style.
 - **Cardio sessions** on any day: treadmill with your own speed and incline (ACSM walking/running equations), or bike, elliptical, stair climber and rower by intensity. Cardio calories are added to the daily target.
 - **Saved lifters** (stored in your own browser) and **share links** so each friend can open their own plan.
+- **Export / Import** a lifter (profile + weigh-in log) as a small `.json` file, to back it up or move it to another device.
 
 - **Macro styles** (balanced, high protein, high carb, low carb, keto), an optional **lifting-day vs rest-day calorie split**, and a **steps** box instead of fixed activity levels.
 - **Gym / machine brand** presets: Realleader, Hammer Strength, Panatta, Newtech, any other brand, or no machines. Each preset ticks that brand's machine types and shows its machine names; you can still tick or untick anything. Add a brand in `GYMS` at the top of `app.js`.
