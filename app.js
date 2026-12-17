@@ -3,6 +3,11 @@
 (() => {
   'use strict';
 
+  // ---------------------------------------------------------------- Online accounts (optional)
+  // Paste your Supabase project URL and "anon" public key here to switch on sign-in and online saving
+  // (see SUPABASE-SETUP.md). Leave both empty and the site works exactly as before, saving only in the browser.
+  const CLOUD = { url: 'https://tsdclnwczwdkmujhhtor.supabase.co', key: 'sb_publishable_Jn03BgDXjnGN5qfLbL2XXQ_PzDG-SC0' };
+
   // ---------------------------------------------------------------- Equipment
   const EQUIPMENT = [
     { key: 'upper', items: [
@@ -378,7 +383,7 @@
   const VI = {
     exact: {
       'Calories, macros and a weak-point training plan built around our gym\'s machines.': 'Calo, macro và giáo án tập trung vào điểm yếu, xây dựng theo máy móc của phòng tập.',
-      'Copy share link': 'Sao chép liên kết chia sẻ', 'Export': 'Xuất', 'Import': 'Nhập', 'Download this lifter and weigh-ins as a file': 'Tải hồ sơ và cân nặng về dưới dạng tệp', 'Load a lifter file exported earlier': 'Nạp tệp hồ sơ đã xuất trước đó', 'Print plan': 'In giáo án', 'Language': 'Ngôn ngữ',
+      'Copy share link': 'Sao chép liên kết chia sẻ', 'Export': 'Xuất', 'Start': 'Bắt đầu', 'or press Enter': 'hoặc nhấn Enter', 'Calories & macros': 'Calo & macro', 'Training plan': 'Giáo án tập luyện', 'Progress': 'Tiến độ', 'Targets that match your goal': 'Mục tiêu phù hợp với mục tiêu của bạn', 'Built around your weak points': 'Xây quanh điểm yếu của bạn', 'Weigh-ins that adjust your plan': 'Cân nặng giúp điều chỉnh kế hoạch', 'Plan every plate.': 'Lên kế hoạch từng bữa ăn.', 'Train every weak point.': 'Tập từng điểm yếu.', "Calories, macros and a training plan built around your gym's machines.": 'Calo, macro và giáo án xây quanh máy tập của phòng gym bạn.', 'Sign in': 'Đăng nhập', 'Account': 'Tài khoản', 'Create account': 'Tạo tài khoản', 'Sign out': 'Đăng xuất', 'Sync now': 'Đồng bộ ngay', 'Sign in to save your lifters online and open them on any device.': 'Đăng nhập để lưu hồ sơ trực tuyến và mở trên mọi thiết bị.', 'Import': 'Nhập', 'Download this lifter and weigh-ins as a file': 'Tải hồ sơ và cân nặng về dưới dạng tệp', 'Load a lifter file exported earlier': 'Nạp tệp hồ sơ đã xuất trước đó', 'Print plan': 'In giáo án', 'Language': 'Ngôn ngữ',
       'Theme: Auto': 'Giao diện: Tự động', 'Theme: Light': 'Giao diện: Sáng', 'Theme: Dark': 'Giao diện: Tối',
       // lifter
       'Lifter': 'Người tập', 'Saved lifters': 'Người tập đã lưu', 'Saved lifters…': 'Người tập đã lưu…', 'Save': 'Lưu', 'Delete': 'Xóa', 'Remove': 'Xóa',
@@ -1407,6 +1412,227 @@
       </div>`;
   }
 
+  // ---------------------------------------------------------------- Dark "cosmos" look: drifting cards, grain, cursor glow, scroll reveal
+  function motionInit() {
+    const root = document.documentElement;
+    const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const specs = [ // left %, top %, width vw, height vw, depth, duration s, delay s, tone
+      [4, 12, 14, 19, 18, 14, 0, 0], [78, 6, 17, 12, 26, 17, -4, 1], [88, 48, 12, 17, 14, 19, -8, 2], [10, 62, 16, 20, 30, 16, -2, 3],
+      [44, 78, 11, 15, 22, 15, -6, 1], [66, 74, 14, 18, 12, 20, -10, 0], [30, 4, 9, 12, 34, 13, -3, 2], [56, 34, 8, 11, 8, 21, -12, 3],
+    ];
+    const tones = [
+      'linear-gradient(160deg,#2b2f2a,#121412 60%)', 'linear-gradient(200deg,#34302b,#131211 65%)',
+      'linear-gradient(140deg,#262b33,#101214 60%)', 'linear-gradient(180deg,#2c2a2e,#121113 70%)',
+    ];
+    const bg = document.createElement('div');
+    bg.className = 'cosmos-bg'; bg.setAttribute('aria-hidden', 'true');
+    bg.innerHTML = specs.map(s => `<div class="fc" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}vw;height:${s[3]}vw;--d:${s[4]}"><i style="--t:${s[5]}s;--dl:${s[6]}s;--g:${tones[s[7]]}"></i></div>`).join('');
+    const grain = document.createElement('div'); grain.className = 'pp-grain'; grain.setAttribute('aria-hidden', 'true');
+    const glow = document.createElement('div'); glow.className = 'pp-glow'; glow.setAttribute('aria-hidden', 'true');
+    document.body.prepend(bg); document.body.append(grain, glow);
+    if (reduce) return;
+    root.classList.add('js-motion');
+    // parallax + cursor glow (mouse only)
+    if (window.matchMedia && matchMedia('(pointer: fine)').matches) {
+      let px = 0, py = 0, raf = 0;
+      window.addEventListener('pointermove', ev => {
+        px = ev.clientX; py = ev.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          bg.style.setProperty('--mx', (px / innerWidth - .5) * 2);
+          bg.style.setProperty('--my', (py / innerHeight - .5) * 2);
+          glow.style.transform = `translate3d(${px}px, ${py}px, 0)`; glow.classList.add('on');
+        });
+      }, { passive: true });
+      document.addEventListener('pointerleave', () => glow.classList.remove('on'));
+    }
+    // blocks of the input form fade up as they scroll into view
+    const blocks = [...document.querySelectorAll('.form .block')];
+    const show = el => el.classList.add('in');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { threshold: 0.05 });
+      blocks.forEach((b, i) => { b.style.transitionDelay = Math.min(i, 6) * 60 + 'ms'; io.observe(b); });
+    }
+    setTimeout(() => blocks.forEach(show), 2500); // never leave anything hidden
+  }
+
+  // ---------------------------------------------------------------- Start page and 3D button tilt
+  function coverInit() {
+    const cover = $('cover');
+    if (!cover) return;
+    const parts = () => [document.querySelector('.top'), document.querySelector('main')];
+    const open = () => {
+      cover.classList.remove('leaving'); cover.hidden = false;
+      parts().forEach(el => el && el.setAttribute('inert', ''));
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => $('cover-start').focus({ preventScroll: true }), 50);
+    };
+    const start = () => {
+      try { sessionStorage.setItem('pp_started', '1'); } catch (_) { /* storage blocked */ }
+      cover.classList.add('leaving');
+      parts().forEach(el => el && el.removeAttribute('inert'));
+      document.body.style.overflow = '';
+      setTimeout(() => { cover.hidden = true; }, 850);
+    };
+    $('cover-start').addEventListener('click', start);
+    document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !cover.hidden && !cover.classList.contains('leaving')) { ev.preventDefault(); start(); } });
+    cover.addEventListener('pointermove', ev => {
+      cover.style.setProperty('--mx', (ev.clientX / innerWidth - .5) * 2);
+      cover.style.setProperty('--my', (ev.clientY / innerHeight - .5) * 2);
+    });
+    document.querySelector('.brand').addEventListener('click', open); // the logo brings the start page back
+    let seen = false;
+    try { seen = sessionStorage.getItem('pp_started') === '1'; } catch (_) { /* storage blocked */ }
+    if (!seen && !/[#&]p=/.test(location.hash)) open(); // friends opening a share link go straight to the plan
+  }
+  // Buttons lean toward the pointer a little, like real raised keys.
+  function tiltInit() {
+    if (!(window.matchMedia && matchMedia('(pointer: fine)').matches) || (matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const sel = '.btn, .chip span';
+    let cur = null;
+    const reset = el => { if (el) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); } };
+    document.addEventListener('pointermove', ev => {
+      const el = ev.target.closest ? ev.target.closest(sel) : null;
+      if (cur && cur !== el) reset(cur);
+      cur = el;
+      if (!el || el.disabled) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      el.style.setProperty('--ry', ((ev.clientX - r.left) / r.width - .5) * 14 + 'deg');
+      el.style.setProperty('--rx', ((ev.clientY - r.top) / r.height - .5) * -14 + 'deg');
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { reset(cur); cur = null; });
+  }
+
+  // ---------------------------------------------------------------- Cloud accounts (Supabase REST, no library)
+  const cloudOn = !!(CLOUD.url && CLOUD.key);
+  const SES_KEY = 'pp_cloud_session', TS_KEY = 'pp_cloud_ts';
+  const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } };
+  const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* storage blocked */ } };
+  let cloudSes = cloudOn ? jget(SES_KEY, null) : null;
+  const cloudStatus = t => { const el = $('cloud-status'); if (el) el.textContent = t; };
+  const cloudMsg = t => { const el = $('cloud-msg'); if (el) el.textContent = t || ''; };
+  function setSession(s) {
+    cloudSes = s;
+    if (s) jset(SES_KEY, s); else { try { localStorage.removeItem(SES_KEY); } catch (_) { /* storage blocked */ } }
+    renderCloud();
+  }
+  function renderCloud() {
+    if (!cloudOn) return;
+    const b = $('btn-account');
+    b.hidden = false;
+    b.textContent = cloudSes ? 'Account' : 'Sign in';
+    $('cloud-out').hidden = !!cloudSes;
+    $('cloud-in').hidden = !cloudSes;
+    $('cloud-who').textContent = cloudSes ? cloudSes.email || '' : '';
+  }
+  const sesFrom = (r, email) => ({ at: r.access_token, rt: r.refresh_token, exp: Date.now() + (r.expires_in || 3600) * 1000, uid: r.user && r.user.id, email: (r.user && r.user.email) || email });
+  async function authCall(path, body) {
+    const res = await fetch(CLOUD.url + '/auth/v1/' + path, { method: 'POST', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(j.msg || j.error_description || j.message || j.error || ('Error ' + res.status)); e.status = res.status; throw e; }
+    return j;
+  }
+  async function cloudToken() {
+    if (!cloudSes) return null;
+    if (Date.now() < cloudSes.exp - 60000) return cloudSes.at;
+    try { setSession(sesFrom(await authCall('token?grant_type=refresh_token', { refresh_token: cloudSes.rt }), cloudSes.email)); return cloudSes.at; }
+    catch (e) { if (e.status === 400 || e.status === 401) setSession(null); return null; } // offline keeps the session
+  }
+  async function cloudRest(method, query, body, extra) {
+    const t = await cloudToken();
+    if (!t) throw new Error('signed out');
+    const res = await fetch(CLOUD.url + '/rest/v1/lifters' + query, {
+      method, headers: Object.assign({ apikey: CLOUD.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, extra || {}),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!res.ok) throw new Error('Cloud error ' + res.status);
+    return method === 'GET' ? res.json() : null;
+  }
+  const cloudDirty = new Set();
+  let cloudTimer = null;
+  function cloudQueue(name) {
+    if (!cloudOn || !cloudSes || !name || name === '_') return;
+    cloudDirty.add(name);
+    clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudFlush, 800);
+  }
+  async function cloudFlush() {
+    const names = [...cloudDirty]; cloudDirty.clear();
+    let failed = false;
+    for (const nm of names) {
+      const prof = loadProfiles()[nm];
+      if (!prof || !cloudSes) continue;
+      const ts = new Date().toISOString();
+      try {
+        await cloudRest('POST', '?on_conflict=user_id,name', { user_id: cloudSes.uid, name: nm, profile: prof, weights: (jget(WLOG_KEY, {})[nm]) || [], updated_at: ts }, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+        const m = jget(TS_KEY, {}); m[nm] = ts; jset(TS_KEY, m);
+      } catch (_) { cloudDirty.add(nm); failed = true; }
+    }
+    cloudStatus(failed ? 'Could not sync — will retry' : 'Saved online ✓');
+    if (failed) { clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudFlush, 15000); }
+  }
+  async function cloudDelete(name) {
+    if (!cloudOn || !cloudSes || !name) return;
+    try { await cloudRest('DELETE', '?name=eq.' + encodeURIComponent(name)); const m = jget(TS_KEY, {}); delete m[name]; jset(TS_KEY, m); } catch (_) { cloudStatus('Could not delete online — try again'); }
+  }
+  // Pull everything from the cloud, merge with this browser, and push anything only this browser has.
+  async function cloudSync() {
+    if (!cloudOn || !cloudSes) return;
+    cloudStatus('Syncing…');
+    try {
+      const rows = await cloudRest('GET', '?select=name,profile,weights,updated_at');
+      const profs = loadProfiles(), logs = jget(WLOG_KEY, {}), ts = jget(TS_KEY, {});
+      const seen = new Set(); let curChanged = false;
+      const cur = $('profile-select').value;
+      const okE = e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.d) && Number.isFinite(+e.w) && e.w > 20 && e.w < 400;
+      rows.forEach(r => {
+        if (!r || !r.name || !r.profile || typeof r.profile !== 'object') return;
+        seen.add(r.name);
+        const cloudNewer = !profs[r.name] || !ts[r.name] || r.updated_at > ts[r.name];
+        const byDate = {};
+        const add = list => (Array.isArray(list) ? list : []).filter(okE).forEach(e => { byDate[e.d] = { d: e.d, w: +e.w }; });
+        if (cloudNewer) { add(logs[r.name]); add(r.weights); } else { add(r.weights); add(logs[r.name]); }
+        logs[r.name] = Object.values(byDate).sort((x, y) => (x.d < y.d ? -1 : 1));
+        if (cloudNewer) { profs[r.name] = Object.assign({}, r.profile, { name: r.name }); ts[r.name] = r.updated_at; if (r.name === cur) curChanged = true; }
+        else cloudDirty.add(r.name);
+      });
+      Object.keys(profs).forEach(nm => { if (!seen.has(nm)) cloudDirty.add(nm); });
+      saveProfiles(profs); jset(WLOG_KEY, logs); jset(TS_KEY, ts);
+      refreshProfiles(cur);
+      if (curChanged && profs[cur]) { writeState(profs[cur]); update(); }
+      cloudStatus(cloudDirty.size ? 'Syncing…' : 'Saved online ✓');
+      if (cloudDirty.size) cloudFlush();
+    } catch (e) { cloudStatus('Could not sync — check your connection'); }
+  }
+  async function cloudAuth(signup) {
+    const email = $('cloud-email').value.trim(), password = $('cloud-pass').value;
+    if (!email || password.length < 6) { cloudMsg('Enter your email and a password of at least 6 characters.'); return; }
+    cloudMsg(signup ? 'Creating account…' : 'Signing in…');
+    try {
+      if (signup) {
+        const r = await authCall('signup', { email, password });
+        if (!r.access_token) { cloudMsg('Account created. Check your email and click the confirmation link, then sign in.'); return; }
+        setSession(sesFrom(r, email));
+      } else {
+        setSession(sesFrom(await authCall('token?grant_type=password', { email, password }), email));
+      }
+      $('cloud-pass').value = ''; cloudMsg('');
+      await cloudSync();
+    } catch (e) { cloudMsg(/failed to fetch|load failed|networkerror/i.test(e.message) ? 'Cannot reach the server. Check your connection.' : e.message); }
+  }
+  function cloudInit() {
+    if (!cloudOn) return;
+    renderCloud();
+    $('btn-account').addEventListener('click', () => { $('cloud-box').hidden = !$('cloud-box').hidden; });
+    $('cloud-signin').addEventListener('click', () => cloudAuth(false));
+    $('cloud-signup').addEventListener('click', () => cloudAuth(true));
+    ['cloud-email', 'cloud-pass'].forEach(id => $(id).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); cloudAuth(false); } }));
+    $('cloud-sync').addEventListener('click', cloudSync);
+    $('cloud-signout').addEventListener('click', () => { setSession(null); cloudStatus(''); cloudMsg(''); toast('Signed out. Your lifters stay saved in this browser.'); });
+    if (cloudSes) cloudSync();
+  }
+
   // ---------------------------------------------------------------- Progress tracker
   const WLOG_KEY = 'pp_weights';
   const logKey = () => $('profile-select').value || '_';
@@ -1414,7 +1640,7 @@
     try { const all = JSON.parse(localStorage.getItem(WLOG_KEY) || '{}'); return Array.isArray(all[logKey()]) ? all[logKey()] : []; } catch (_) { return []; }
   }
   function saveLog(list) {
-    try { const all = JSON.parse(localStorage.getItem(WLOG_KEY) || '{}'); all[logKey()] = list; localStorage.setItem(WLOG_KEY, JSON.stringify(all)); return true; } catch (_) { return false; }
+    try { const all = JSON.parse(localStorage.getItem(WLOG_KEY) || '{}'); all[logKey()] = list; localStorage.setItem(WLOG_KEY, JSON.stringify(all)); cloudQueue(logKey()); return true; } catch (_) { return false; }
   }
   const pad2 = x => String(x).padStart(2, '0');
   function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
@@ -1694,8 +1920,8 @@
     // a new goal or cut speed starts a fresh calorie adjustment
     document.querySelectorAll('input[name="goal"], #rate').forEach(el => el.addEventListener('change', () => { $('adjust').value = '0'; $('adjust-date').value = ''; }));
 
-    let theme = 'auto';
-    try { theme = localStorage.getItem('pp_theme') || 'auto'; } catch (_) { /* storage blocked */ }
+    let theme = 'dark';
+    try { theme = localStorage.getItem('pp_theme') || 'dark'; } catch (_) { /* storage blocked */ }
     applyTheme(theme);
     $('btn-theme').addEventListener('click', () => {
       const order = ['auto', 'light', 'dark'];
@@ -1717,12 +1943,13 @@
         if (logs._ && !logs[p.name]) { logs[p.name] = logs._; delete logs._; localStorage.setItem(WLOG_KEY, JSON.stringify(logs)); }
       } catch (_) { /* storage blocked */ }
       refreshProfiles(p.name);
+      cloudQueue(p.name);
       update();
     });
     $('btn-delete').addEventListener('click', () => {
       const nm = $('profile-select').value;
       if (!nm) { toast('Pick a saved lifter to delete.'); return; }
-      const all = loadProfiles(); delete all[nm]; saveProfiles(all); refreshProfiles(''); toast(`Deleted ${nm}`);
+      const all = loadProfiles(); delete all[nm]; saveProfiles(all); refreshProfiles(''); cloudDelete(nm); toast(`Deleted ${nm}`);
     });
     $('profile-select').addEventListener('change', () => {
       const s = loadProfiles()[$('profile-select').value];
@@ -1772,6 +1999,7 @@
           localStorage.setItem(WLOG_KEY, JSON.stringify(logs));
         } catch (_) { /* storage blocked */ }
         refreshProfiles(s.name);
+        cloudQueue(s.name);
         update();
         toast(`Imported ${s.name}`);
       };
@@ -1789,6 +2017,10 @@
     $('lang').addEventListener('change', () => { try { localStorage.setItem('pp_lang', $('lang').value); } catch (_) { /* storage blocked */ } setLang($('lang').value); });
     let lang = 'en';
     try { lang = localStorage.getItem('pp_lang') || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en'); } catch (_) { /* storage blocked */ }
+    motionInit();
+    tiltInit();
+    coverInit();
+    cloudInit();
     update();
     setLang(lang);
   }

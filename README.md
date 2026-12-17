@@ -8,6 +8,8 @@ A free, single-page website that builds a personal plan for you and your friends
 - **Cardio sessions** on any day: treadmill with your own speed and incline (ACSM walking/running equations), or bike, elliptical, stair climber and rower by intensity. Cardio calories are added to the daily target.
 - **Saved lifters** (stored in your own browser) and **share links** so each friend can open their own plan.
 - **Export / Import** a lifter (profile + weigh-in log) as a small `.json` file, to back it up or move it to another device.
+- **Online accounts** (optional): sign in and your lifters and weigh-ins save online and follow you to any device. See `SUPABASE-SETUP.md`.
+- **Start page** with a Start button, tilting 3D cards and 3D raised buttons; the dark Cosmos-inspired look with gentle motion (drifting cards, grain, cursor glow, scroll reveal). Click the logo to see the start page again.
 
 - **Macro styles** (balanced, high protein, high carb, low carb, keto), an optional **lifting-day vs rest-day calorie split**, and a **steps** box instead of fixed activity levels.
 - **Gym / machine brand** presets: Realleader, Hammer Strength, Panatta, Newtech, any other brand, or no machines. Each preset ticks that brand's machine types and shows its machine names; you can still tick or untick anything. Add a brand in `GYMS` at the top of `app.js`.
