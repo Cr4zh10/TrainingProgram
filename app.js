@@ -1412,21 +1412,32 @@
       </div>`;
   }
 
+  // Original line drawings of gym equipment for the drifting background (no photos, so nothing to license).
+  const GYM_ICONS = [
+    '<rect x="10" y="34" width="11" height="32" rx="3"/><rect x="21" y="40" width="7" height="20" rx="2"/><rect x="28" y="46" width="44" height="8" rx="3"/><rect x="72" y="40" width="7" height="20" rx="2"/><rect x="79" y="34" width="11" height="32" rx="3"/>', // dumbbell
+    '<path d="M4 50H96"/><rect x="16" y="24" width="8" height="52" rx="2"/><rect x="25" y="31" width="6" height="38" rx="2"/><rect x="76" y="24" width="8" height="52" rx="2"/><rect x="69" y="31" width="6" height="38" rx="2"/><path d="M35 44v12M65 44v12"/>', // barbell
+    '<path d="M27 84Q20 58 37 44H63Q80 58 73 84Z"/><path d="M37 44V30Q37 15 50 15T63 30V44"/><path d="M35 70H65"/>', // kettlebell
+    '<circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="8"/><path d="M50 16v8M50 76v8M16 50h8M76 50h8"/>', // weight plate
+    '<rect x="8" y="40" width="84" height="12" rx="5"/><path d="M26 52v28M74 52v28M16 80h20M64 80h20M48 40V30"/>', // bench
+    '<path d="M24 8V92M76 8V92M24 8H76"/><path d="M14 92H36M64 92H86"/><path d="M24 34h-8M76 34h8M24 62h12M76 62H64"/><path d="M6 28H94"/><rect x="8" y="20" width="5" height="16" rx="1.5"/><rect x="87" y="20" width="5" height="16" rx="1.5"/>', // squat rack
+    '<path d="M22 92V10H78V92"/><path d="M12 92H32M68 92H88"/><circle cx="30" cy="20" r="5"/><circle cx="70" cy="20" r="5"/><path d="M30 25Q32 52 40 64M70 25Q68 52 60 64"/><rect x="36" y="64" width="8" height="5" rx="1.5"/><rect x="56" y="64" width="8" height="5" rx="1.5"/>', // cable crossover
+    '<g transform="rotate(-35 50 50)"><rect x="10" y="34" width="11" height="32" rx="3"/><rect x="21" y="40" width="7" height="20" rx="2"/><rect x="28" y="46" width="44" height="8" rx="3"/><rect x="72" y="40" width="7" height="20" rx="2"/><rect x="79" y="34" width="11" height="32" rx="3"/></g>', // tilted dumbbell
+  ];
+  function gymField(scale) {
+    const specs = [ // left %, top %, size vw, depth, duration s, delay s, icon
+      [3, 10, 15, 18, 14, 0, 0], [76, 5, 17, 26, 17, -4, 1], [86, 46, 14, 14, 19, -8, 2], [8, 60, 16, 30, 16, -2, 3],
+      [42, 76, 13, 22, 15, -6, 4], [64, 70, 15, 12, 20, -10, 5], [28, 3, 11, 34, 13, -3, 6], [54, 32, 10, 8, 21, -12, 7],
+    ];
+    return specs.map(s => `<div class="fc" style="left:${s[0]}%;top:${s[1]}%;width:${s[2] * scale}vw;--d:${s[3]}"><i style="--t:${s[4]}s;--dl:${s[5]}s"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">${GYM_ICONS[s[6]]}</svg></i></div>`).join('');
+  }
+
   // ---------------------------------------------------------------- Dark "cosmos" look: drifting cards, grain, cursor glow, scroll reveal
   function motionInit() {
     const root = document.documentElement;
     const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const specs = [ // left %, top %, width vw, height vw, depth, duration s, delay s, tone
-      [4, 12, 14, 19, 18, 14, 0, 0], [78, 6, 17, 12, 26, 17, -4, 1], [88, 48, 12, 17, 14, 19, -8, 2], [10, 62, 16, 20, 30, 16, -2, 3],
-      [44, 78, 11, 15, 22, 15, -6, 1], [66, 74, 14, 18, 12, 20, -10, 0], [30, 4, 9, 12, 34, 13, -3, 2], [56, 34, 8, 11, 8, 21, -12, 3],
-    ];
-    const tones = [
-      'linear-gradient(160deg,#2b2f2a,#121412 60%)', 'linear-gradient(200deg,#34302b,#131211 65%)',
-      'linear-gradient(140deg,#262b33,#101214 60%)', 'linear-gradient(180deg,#2c2a2e,#121113 70%)',
-    ];
     const bg = document.createElement('div');
     bg.className = 'cosmos-bg'; bg.setAttribute('aria-hidden', 'true');
-    bg.innerHTML = specs.map(s => `<div class="fc" style="left:${s[0]}%;top:${s[1]}%;width:${s[2]}vw;height:${s[3]}vw;--d:${s[4]}"><i style="--t:${s[5]}s;--dl:${s[6]}s;--g:${tones[s[7]]}"></i></div>`).join('');
+    bg.innerHTML = gymField(1);
     const grain = document.createElement('div'); grain.className = 'pp-grain'; grain.setAttribute('aria-hidden', 'true');
     const glow = document.createElement('div'); glow.className = 'pp-glow'; glow.setAttribute('aria-hidden', 'true');
     document.body.prepend(bg); document.body.append(grain, glow);
@@ -1461,6 +1472,7 @@
   function coverInit() {
     const cover = $('cover');
     if (!cover) return;
+    const icons = document.createElement('div'); icons.className = 'cosmos-bg cover-icons'; icons.setAttribute('aria-hidden', 'true'); icons.innerHTML = gymField(.9); cover.prepend(icons);
     const parts = () => [document.querySelector('.top'), document.querySelector('main')];
     const open = () => {
       cover.classList.remove('leaving'); cover.hidden = false;
