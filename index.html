@@ -8,7 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#080808">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css?v=6">
 <script>try{var t=localStorage.getItem("pp_theme");document.documentElement.setAttribute("data-theme",t==="light"||t==="auto"?(t==="auto"?"auto":t):"dark");}catch(e){}</script>
 </head>
 <body>
@@ -38,6 +41,7 @@
     <div class="top-actions">
       <select id="lang" class="lang-select" aria-label="Language"><option value="en">English</option><option value="vi">Tiếng Việt</option></select>
       <button type="button" id="btn-theme" class="btn ghost">Theme: Auto</button>
+      <button type="button" id="btn-install" class="btn ghost" hidden>Install app</button>
       <button type="button" id="btn-account" class="btn ghost" hidden>Sign in</button>
       <button type="button" id="btn-share" class="btn ghost">Copy share link</button>
       <button type="button" id="btn-print" class="btn ghost">Print plan</button>
@@ -157,6 +161,10 @@
         <div id="joint-list" class="chips"></div>
       </fieldset>
       <fieldset class="weak joints">
+        <legend>Injury-aware mode <span class="opt">sore or injured right now: remove anything that loads it</span></legend>
+        <div id="injury-list" class="chips"></div>
+      </fieldset>
+      <fieldset class="weak joints">
         <legend>Intensity techniques <span class="opt">optional: a harder last set on a few isolation exercises</span></legend>
         <div id="tech-list" class="chips"></div>
       </fieldset>
@@ -208,11 +216,15 @@
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tab-nutrition" aria-selected="true" aria-controls="panel-nutrition" class="tab">Calories &amp; macros</button>
       <button type="button" role="tab" id="tab-training" aria-selected="false" aria-controls="panel-training" class="tab">Training plan</button>
+      <button type="button" role="tab" id="tab-log" aria-selected="false" aria-controls="panel-log" class="tab">Log</button>
+      <button type="button" role="tab" id="tab-today" aria-selected="false" aria-controls="panel-today" class="tab">Today</button>
       <button type="button" role="tab" id="tab-progress" aria-selected="false" aria-controls="panel-progress" class="tab">Progress</button>
     </div>
 
     <div id="panel-nutrition" role="tabpanel" aria-labelledby="tab-nutrition" class="panel out"></div>
     <div id="panel-training" role="tabpanel" aria-labelledby="tab-training" class="panel out" hidden></div>
+    <div id="panel-log" role="tabpanel" aria-labelledby="tab-log" class="panel out" hidden></div>
+    <div id="panel-today" role="tabpanel" aria-labelledby="tab-today" class="panel out" hidden></div>
     <div id="panel-progress" role="tabpanel" aria-labelledby="tab-progress" class="panel out" hidden></div>
   </section>
 </main>
@@ -222,6 +234,6 @@
 </footer>
 
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
