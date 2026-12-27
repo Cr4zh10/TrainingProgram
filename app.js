@@ -1464,6 +1464,8 @@
     document.body.prepend(bg); document.body.append(grain, glow);
     if (reduce) return;
     root.classList.add('js-motion');
+    // scrolling moves near equipment more than far equipment
+    window.addEventListener('scroll', () => bg.style.setProperty('--sy', Math.min(4, window.scrollY / innerHeight).toFixed(3)), { passive: true });
     // parallax + cursor glow (mouse only)
     if (window.matchMedia && matchMedia('(pointer: fine)').matches) {
       let px = 0, py = 0, raf = 0;
@@ -1487,6 +1489,62 @@
       blocks.forEach((b, i) => { b.style.transitionDelay = Math.min(i, 6) * 60 + 'ms'; io.observe(b); });
     }
     setTimeout(() => blocks.forEach(show), 2500); // never leave anything hidden
+  }
+
+  // ---------------------------------------------------------------- 3D: barbell on the start page, tilting cards
+  // A barbell built from CSS 3D cylinders: flat strips around the rim plus two round end caps.
+  function cylinder(x, r, len, faces, rgb, cap) {
+    const h = (2 * r * Math.tan(Math.PI / faces) + .8).toFixed(2);
+    let out = '';
+    for (let i = 0; i < faces; i++) {
+      const a = i * 360 / faces, light = .55 + .45 * Math.max(0, Math.cos((a - 50) * Math.PI / 180));
+      const c = rgb.map(v => Math.round(v * light)).join(',');
+      out += `<i style="width:${len}px;height:${h}px;margin:${-h / 2}px 0 0 ${-len / 2}px;background:rgb(${c});transform:translateX(${x}px) rotateX(${a}deg) translateZ(${r}px)"></i>`;
+    }
+    if (cap) [-1, 1].forEach(side => {
+      out += `<i class="bb-cap" style="width:${2 * r}px;height:${2 * r}px;margin:${-r}px 0 0 ${-r}px;--c:rgb(${rgb.join(',')});transform:translateX(${x + side * len / 2}px) rotateY(90deg)"></i>`;
+    });
+    return out;
+  }
+  function buildBarbell() {
+    const el = $('barbell');
+    if (!el) return;
+    const steel = [200, 199, 194], red = [226, 96, 84], dark = [70, 70, 76];
+    let html = cylinder(0, 4.5, 330, 10, steel);
+    [-1, 1].forEach(s => {
+      html += cylinder(s * 92, 11, 8, 12, steel, true) + cylinder(s * 106, 52, 16, 28, red, true)
+        + cylinder(s * 122, 42, 12, 24, dark, true) + cylinder(s * 135, 31, 10, 20, steel, true) + cylinder(s * 146, 9, 9, 12, dark, true);
+    });
+    el.innerHTML = html;
+    // drag (mouse or finger) to turn it
+    const wrap = el.closest('.bb-wrap'), drag = el.parentElement;
+    let from = null, turn = 0;
+    wrap.addEventListener('pointerdown', ev => { from = ev.clientX - turn * 2; try { wrap.setPointerCapture(ev.pointerId); } catch (_) { /* not supported */ } });
+    wrap.addEventListener('pointermove', ev => { if (from === null) return; turn = (ev.clientX - from) / 2; drag.style.transform = `rotateY(${turn}deg)`; });
+    ['pointerup', 'pointercancel'].forEach(t => wrap.addEventListener(t, () => { from = null; }));
+  }
+  // Tiles and cards lean toward the pointer with a moving highlight; big blocks lean less.
+  function cardTilt() {
+    if (!(window.matchMedia && matchMedia('(pointer: fine)').matches) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sel = '.kpi, .meal, .badge.on, .day';
+    let cur = null;
+    const reset = el => { if (!el) return; el.classList.remove('tilting'); ['--tx', '--ty', '--gx', '--gy'].forEach(v => el.style.removeProperty(v)); };
+    document.addEventListener('pointermove', ev => {
+      const el = ev.target.closest ? ev.target.closest(sel) : null;
+      if (cur && cur !== el) reset(cur);
+      cur = el;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+      const max = Math.max(1.6, Math.min(12, 2400 / Math.max(r.width, r.height)));
+      el.classList.add('tilting');
+      el.style.setProperty('--ty', ((x - .5) * max).toFixed(2) + 'deg');
+      el.style.setProperty('--tx', ((.5 - y) * max).toFixed(2) + 'deg');
+      el.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+      el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { reset(cur); cur = null; });
   }
 
   // ---------------------------------------------------------------- Start page and 3D button tilt
@@ -2282,6 +2340,8 @@
     if (b) { b.textContent = { auto: 'Theme: Auto', light: 'Theme: Light', dark: 'Theme: Dark' }[t] || 'Theme: Auto'; if (LANG !== 'en') applyLang(b); }
   }
   function selectTab(which) {
+    const next = $('panel-' + which);
+    if (next.hidden) { next.classList.add('flip-in'); next.addEventListener('animationend', () => next.classList.remove('flip-in'), { once: true }); }
     TABS.forEach(t => {
       $('tab-' + t).setAttribute('aria-selected', String(t === which));
       $('panel-' + t).hidden = t !== which;
@@ -2509,6 +2569,8 @@
     pwaInit();
     motionInit();
     tiltInit();
+    cardTilt();
+    buildBarbell();
     coverInit();
     cloudInit();
     update();
