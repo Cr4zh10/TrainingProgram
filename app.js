@@ -112,6 +112,7 @@
     pec_fly: { n: 'Pec fly machine', eq: ['pec_fly'], k: 'i', r: '10–15', t: 'Open wide into a deep stretch and pause 1 s.' },
     cable_fly_low: { n: 'Low-to-high cable fly', eq: ['cable'], k: 'i', r: '12–15', up: 1, t: 'Upper-chest bias; slight bend in the elbows.' },
     cable_fly: { n: 'Cable crossover (mid height)', eq: ['cable'], k: 'i', r: '12–15', t: 'Step forward so the cables stretch the chest at the start.' },
+    cable_fly_high: { n: 'High-to-low cable fly', eq: ['cable'], k: 'i', r: '12–15', lo: 1, t: 'Pulleys high; bring the hands down towards your hips to bias the lower chest.' },
     db_fly: { n: 'Dumbbell flye', eq: ['db', 'bench'], k: 'i', r: '10–15', t: 'Stop at a comfortable deep stretch.' },
 
     lat_pd: { n: 'Lat pulldown', eq: ['lat_pulldown'], k: 'c', r: '8–12', t: 'Full stretch at the top; drive elbows down to your sides.' },
@@ -193,7 +194,7 @@
     cable_shrug: { n: 'Cable shrug', eq: ['cable'], k: 'i', r: '12–15', t: 'Constant tension; squeeze at the top, slow lowering.' },
 
     super_incline_m: { n: 'Super-incline press (machine)', eq: ['super_incline'], k: 'c', r: '6–10', up: 1, t: 'Steepest incline: best for the upper chest and front delts. Keep the shoulder blades back and lower to a deep stretch.' },
-    decline_m: { n: 'Decline chest press (machine)', eq: ['decline_press'], k: 'c', r: '8–12', t: 'Targets the lower chest; control the stretch and keep the shoulders down.' },
+    decline_m: { n: 'Decline chest press (machine)', eq: ['decline_press'], k: 'c', lo: 1, r: '8–12', t: 'Targets the lower chest; control the stretch and keep the shoulders down.' },
     high_row_m: { n: 'High row (machine)', eq: ['high_row'], k: 'c', r: '8–12', t: 'Drive the elbows down and back; reach forward for a full stretch each rep.' },
     low_row_m: { n: 'Low row (machine)', eq: ['low_row'], k: 'c', r: '8–12', t: 'Pull the elbows toward the hips and pause with the shoulder blades together.' },
     shrug_m: { n: 'Shrug machine', eq: ['shrug'], k: 'i', r: '10–15', t: 'Lift the shoulders straight up, pause 1 s, lower slowly for a full stretch.' },
@@ -210,7 +211,7 @@
 
   // Ranked choices per muscle: p = main movement, s = second movement.
   const LISTS = {
-    chest: { p: ['incline_mach', 'chest_press', 'super_incline_m', 'decline_m', 'db_incline', 'smith_incline', 'db_flat'], s: ['pec_fly', 'cable_fly', 'cable_fly_low', 'db_fly'] },
+    chest: { p: ['incline_mach', 'chest_press', 'super_incline_m', 'decline_m', 'db_incline', 'smith_incline', 'db_flat'], s: ['pec_fly', 'cable_fly', 'cable_fly_low', 'db_fly', 'cable_fly_high'] },
     lats: { p: ['lat_pd', 'high_row_m', 'assisted_pu', 'cable_1arm_pd', 'db_row_hip'], s: ['pullover_m', 'straight_arm', 'db_pullover'] },
     upperBack: { p: ['tbar', 'seated_row', 'low_row_m', 'cable_row', 'db_cs_row'], s: ['high_row_m', 'seated_row_wide', 'cable_row_wide', 'db_1arm_row'] },
     frontDelts: { p: ['sh_press', 'db_sh_press', 'smith_sh'], s: ['cable_front', 'db_front'] },
@@ -240,7 +241,7 @@
   const INJURY_AREAS = [['shoulder', 'Shoulder'], ['elbow', 'Elbow'], ['wrist', 'Wrist'], ['knee', 'Knee'], ['hip', 'Hip'], ['back', 'Lower back'], ['neck', 'Neck']];
   const INJURY_NAME = Object.fromEntries(INJURY_AREAS);
   const INJURY_TAGS = {
-    shoulder: ['incline_mach', 'chest_press', 'smith_incline', 'db_incline', 'db_flat', 'super_incline_m', 'decline_m', 'pec_fly', 'cable_fly_low', 'cable_fly', 'db_fly', 'sh_press', 'db_sh_press', 'smith_sh', 'cable_front', 'db_front', 'lat_raise_m', 'cable_lat', 'db_lat', 'db_lean', 'cable_y', 'dip_assist', 'seated_dip_m', 'oh_cable', 'db_oh_ext', 'db_pullover', 'pullover_m', 'straight_arm'],
+    shoulder: ['incline_mach', 'chest_press', 'smith_incline', 'db_incline', 'db_flat', 'super_incline_m', 'decline_m', 'pec_fly', 'cable_fly_low', 'cable_fly', 'cable_fly_high', 'db_fly', 'sh_press', 'db_sh_press', 'smith_sh', 'cable_front', 'db_front', 'lat_raise_m', 'cable_lat', 'db_lat', 'db_lean', 'cable_y', 'dip_assist', 'seated_dip_m', 'oh_cable', 'db_oh_ext', 'db_pullover', 'pullover_m', 'straight_arm'],
     elbow: ['preacher_m', 'incline_curl', 'bayesian', 'hammer', 'cable_curl', 'oh_cable', 'tri_mach', 'pushdown', 'db_skull', 'db_oh_ext', 'dip_assist', 'seated_dip_m'],
     wrist: ['preacher_m', 'incline_curl', 'bayesian', 'hammer', 'cable_curl', 'db_skull', 'db_flat', 'db_incline', 'db_sh_press', 'db_fly', 'db_front', 'db_shrug', 'smith_shrug', 'db_rdl', 'smith_rdl', 'db_1arm_row', 'db_row_hip', 'db_cs_row'],
     knee: ['hack', 'pendulum', 'leg_press', 'smith_squat', 'bss', 'goblet', 'leg_ext', 'belt_squat_m', 'v_squat_m', 'lp_calf'],
@@ -267,7 +268,17 @@
   ];
   const MUSCLE_LABEL = Object.fromEntries(MUSCLES);
   const ORDER = Object.fromEntries(MUSCLES.map((m, i) => [m[0], i]));
-  const WEAK_OPTIONS = [['chest', 'Chest'], ['upperChest', 'Upper chest'], ...MUSCLES.slice(1)];
+  // Weak points are picked by body part. Upper and lower chest are both the chest muscle with a different exercise bias.
+  const WEAK_GROUPS = [
+    ['Chest', ['upperChest', 'chest', 'lowerChest']],
+    ['Delts', ['frontDelts', 'sideDelts', 'rearDelts']],
+    ['Back', ['lats', 'upperBack', 'traps']],
+    ['Legs', ['quads', 'hamstrings', 'glutes', 'calves']],
+    ['Arms & abs', ['biceps', 'triceps', 'abs']],
+  ];
+  const CHEST_PARTS = { upperChest: 'Upper chest', chest: 'Overall chest', lowerChest: 'Lower chest' };
+  const weakLabel = w => CHEST_PARTS[w] || MUSCLE_LABEL[w];
+  const weakMuscle = w => CHEST_PARTS[w] ? 'chest' : w;
 
   // Direct hard sets per week by experience [beginner, intermediate, advanced]
   const BASE_SETS = {
@@ -277,7 +288,7 @@
   };
   // muscles with no base volume (they get indirect work) start at this many direct sets when picked as a priority
   const WEAK_FLOOR = { frontDelts: [6, 8, 10], traps: [6, 8, 10] };
-  const MAX_WEAK = 6;
+  const FULL_BONUS_UP_TO = 6; // more priorities than this share the same total of extra sets, so the week stays recoverable
   const WEAK_BONUS = [4, 6, 6];
   const EXP_IDX = { beg: 0, int: 1, adv: 2 };
 
@@ -342,7 +353,7 @@
   };
   const SPEC_EXTRA = [3, 4, 4]; // extra weekly sets a priority muscle gets from its own specialization day
   function specSplit(p) {
-    const prio = [...new Set((p.weak || []).map(w => w === 'upperChest' ? 'chest' : w))].sort((x, y) => ORDER[x] - ORDER[y]);
+    const prio = [...new Set((p.weak || []).map(weakMuscle))].sort((x, y) => ORDER[x] - ORDER[y]);
     if (!prio.length || p.days < 3 || p.days > 6) return null;
     const k = p.days === 6 && prio.length >= 2 ? 2 : 1; // two specialization days only when there are priorities to share between them
     const base = SPLITS[p.days - k];
@@ -421,7 +432,7 @@
       '2,500 · mostly sitting': '2,500 · chủ yếu ngồi', '4,000 · desk job': '4,000 · làm văn phòng', '6,500 · light': '6,500 · nhẹ',
       '8,000 · average': '8,000 · trung bình', '10,000 · active': '10,000 · năng động', '12,500 · very active': '12,500 · rất năng động',
       '15,000 · on your feet all day': '15,000 · đứng/đi cả ngày', '20,000 · labour job': '20,000 · lao động chân tay',
-      'Weak points to bring up': 'Nhóm cơ cần cải thiện', 'pick up to 6': 'chọn tối đa 6',
+      'Weak points to bring up': 'Nhóm cơ cần cải thiện', 'pick any': 'chọn tùy ý', 'Delts': 'Vai', 'Back': 'Lưng', 'Legs': 'Chân', 'Arms & abs': 'Tay & bụng', 'Overall chest': 'Ngực tổng thể', 'Lower chest': 'Ngực dưới',
       'Joint-friendly mode': 'Chế độ thân thiện với khớp', 'skip exercises that bother…': 'bỏ các bài gây khó chịu cho…',
       'Knees': 'Đầu gối', 'Shoulders': 'Vai', 'Lower back': 'Lưng dưới', 'Elbows': 'Khuỷu tay',
       // muscles
@@ -555,12 +566,12 @@
       'Upper / Lower / Push / Pull / Legs': 'Trên / Dưới / Đẩy / Kéo / Chân', 'Push / Pull / Legs ×2': 'Đẩy / Kéo / Chân ×2',
       'Pick at least 2 training days': 'Hãy chọn ít nhất 2 ngày tập', 'Choose your lifting days in the Training section (2 to 6 days).': 'Chọn ngày tập tạ trong mục Tập luyện (từ 2 đến 6 ngày).',
       'These get extra weekly sets and go first in each session while you\'re fresh.': 'Các nhóm này được thêm set mỗi tuần và tập đầu buổi khi bạn còn khỏe.',
-      'No weak points picked': 'Chưa chọn nhóm cơ cần cải thiện', 'Choose up to six in the form to add extra volume to those muscles.': 'Hãy chọn tối đa sáu nhóm trong biểu mẫu để thêm khối lượng cho các nhóm đó.',
+      'No weak points picked': 'Chưa chọn nhóm cơ cần cải thiện', 'Choose muscles in the form to add extra volume to them.': 'Hãy chọn nhóm cơ trong biểu mẫu để thêm khối lượng cho chúng.',
       'Science-based style: 2 hard sets per exercise': 'Phong cách theo khoa học: 2 set nặng mỗi bài',
       'Fewer sets per exercise but every set close to failure, with longer rests and more exercise variety per muscle. Weekly sets per muscle stay in the 10–20 range that research links to the most growth.': 'Ít set hơn mỗi bài nhưng mọi set đều gần mức thất bại, nghỉ lâu hơn và nhiều bài đa dạng hơn cho mỗi nhóm cơ. Số set mỗi tuần của mỗi nhóm cơ vẫn nằm trong khoảng 10–20 mà nghiên cứu cho là tăng cơ tốt nhất.',
       'Two sessions on training days': 'Hai buổi vào ngày tập', 'Evening small-muscle sessions': 'Buổi tối cho nhóm cơ nhỏ',
       'No time limit': 'Không giới hạn thời gian', 'Lots of priorities': 'Quá nhiều nhóm ưu tiên',
-      'Priority muscles are never trimmed and each gets extra sets, so sessions get long and recovery gets harder. If it feels like too much, keep 3 to 4 priorities or add a training day.': 'Các nhóm ưu tiên không bao giờ bị cắt bớt và mỗi nhóm được thêm set, nên buổi tập dài ra và phục hồi khó hơn. Nếu thấy quá tải, hãy giữ 3–4 nhóm ưu tiên hoặc thêm một ngày tập.',
+      'Priority muscles are never trimmed, so sessions get long. Above 6 priorities the extra sets are shared between them, so each one gets less. Picking 2 to 4 brings them up fastest.': 'Các nhóm ưu tiên không bị cắt bớt nên buổi tập sẽ dài. Trên 6 nhóm ưu tiên, số set thêm được chia đều nên mỗi nhóm nhận ít hơn. Chọn 2 đến 4 nhóm sẽ cải thiện nhanh nhất.',
       'Cut volume': 'Khối lượng khi cắt', 'While you cut, muscles that are not priorities get about 15% fewer weekly sets. Priority muscles keep full volume. Switch the goal to Maingain or Bulk to get full volume back.': 'Khi đang cắt, các nhóm cơ không ưu tiên có ít hơn khoảng 15% số set mỗi tuần. Nhóm ưu tiên giữ nguyên khối lượng. Chuyển mục tiêu sang Maingain hoặc Bulk để lấy lại đủ khối lượng.',
       'Some sets were trimmed to fit your session length': 'Một số set đã được cắt để vừa thời lượng buổi tập',
       'Non-priority muscles lost a few sets. Choose a longer session or more days to train everything at full volume.': 'Các nhóm không ưu tiên bị mất vài set. Hãy chọn buổi tập dài hơn hoặc nhiều ngày hơn để tập đủ khối lượng cho mọi nhóm.',
@@ -725,8 +736,8 @@
 
   // ---------------------------------------------------------------- Build form pieces
   function buildWeakChips() {
-    $('weak-list').innerHTML = WEAK_OPTIONS.map(([id, label]) =>
-      `<label class="chip"><input type="checkbox" id="weak-${id}" value="${id}"><span>${esc(label)}</span></label>`).join('');
+    $('weak-list').innerHTML = WEAK_GROUPS.map(([group, ids]) => `<div class="wk-group" role="group" aria-label="${esc(group)}"><b>${esc(group)}</b><div class="chips">${ids.map(id =>
+      `<label class="chip"><input type="checkbox" id="weak-${id}" value="${id}"><span>${esc(weakLabel(id))}</span></label>`).join('')}</div></div>`).join('');
   }
   function buildTechChips() {
     $('tech-list').innerHTML = TECHS.map(([id, label]) =>
@@ -984,12 +995,13 @@
   // ---------------------------------------------------------------- Training plan
   function weeklySets(p) {
     const e = EXP_IDX[p.exp];
-    const weak = new Set(p.weak.map(w => w === 'upperChest' ? 'chest' : w));
+    const weak = new Set(p.weak.map(weakMuscle));
+    const share = x => weak.size > FULL_BONUS_UP_TO ? Math.max(2, Math.round(x * FULL_BONUS_UP_TO / weak.size)) : x;
     const out = {};
     const spec = p.split === 'spec' && specSplit(p);
     for (const [m] of MUSCLES) {
       let s = BASE_SETS[m][e];
-      if (weak.has(m)) { s = WEAK_FLOOR[m] ? WEAK_FLOOR[m][e] : s + WEAK_BONUS[e]; if (spec) s = Math.min(24, s + SPEC_EXTRA[e]); }
+      if (weak.has(m)) { s = WEAK_FLOOR[m] ? WEAK_FLOOR[m][e] : s + share(WEAK_BONUS[e]); if (spec) s = Math.min(24, s + share(SPEC_EXTRA[e])); }
       else if (p.goal === 'cut' && s > 0) s = Math.max(2, Math.round(s * 0.85));
       out[m] = s;
     }
@@ -1008,7 +1020,7 @@
     const amLim = p.session > 0 ? p.session : Infinity, pmLim = p.pmSession > 0 ? p.pmSession : Infinity;
     const sb = p.style === 'sb'; // science-based: 2 all-out sets per exercise
     const setMin = sb ? 2.8 : 2.4; // minutes per set incl. rest
-    const upperEmph = p.weak.includes('upperChest');
+    const upperEmph = p.weak.includes('upperChest'), lowerEmph = p.weak.includes('lowerChest');
     const have = new Set(p.equip);
     const joints = new Set(p.joints || []), injury = new Set(p.injury || []);
     const swaps = p.swaps || {};
@@ -1096,7 +1108,13 @@
           if (sb) { const k = j >> 1; list = j % 2 === 0 ? [...L.p.slice(k), ...L.p, ...L.s] : [...L.s.slice(k), ...L.s, ...L.p]; }
           else list = roles[j] === 's' ? [...L.s, ...L.p] : roles[j] === 'p2' ? [...L.p.slice(1), ...L.s] : [...L.p, ...L.s];
           list = [...new Set(list)].filter(usable);
-          if (m === 'chest' && upperEmph) list.sort((a, b) => (EX[b].up || 0) - (EX[a].up || 0));
+          if (m === 'chest' && (upperEmph || lowerEmph)) {
+            // put the picked part first; with both picked, take turns between upper and lower
+            const up = upperEmph ? list.filter(id => EX[id].up) : [], lo = lowerEmph ? list.filter(id => EX[id].lo) : [];
+            const front = [];
+            for (let i = 0; i < Math.max(up.length, lo.length); i++) front.push(...[up[i], lo[i]].filter(Boolean));
+            list = [...front, ...list.filter(id => !front.includes(id))];
+          }
           const free = list.filter(id => !used.has(id));
           if (!free.length) {
             if (!list.length) { missing.add(m); return; }
@@ -1310,7 +1328,7 @@
     const rir = sb ? { c: ['1–2', '0–1', '0–1'][e], i: ['0–1', '0', '0'][e] } : { c: ['2–3', '1–2', '1–2'][e], i: ['1–2', '0–1', '0–1'][e] };
     const rest = sb ? { c: '3–4 min', i: '2–3 min' } : { c: '2–3 min', i: '1–2 min' };
     const maxSets = Math.max(...Object.values(plan.finalSets), 1);
-    const weakNames = p.weak.map(w => w === 'upperChest' ? 'Upper chest' : MUSCLE_LABEL[w]);
+    const weakNames = p.weak.map(weakLabel);
     const notes = [];
     if (p.session === 0 || (p.double !== 'off' && p.pmSession === 0)) {
       const mins = plan.sessions.map(s => s.minutes);
@@ -1321,7 +1339,7 @@
     if (plan.finSkipped) notes.push({ soft: true, t: 'Finisher not added', d: 'The evening session already trains arms, calves and abs, so no finisher was added.' });
     else if (p.finisher && p.finisher !== 'off') notes.push({ soft: true, t: 'Finisher', d: 'A short superset circuit after the main session: biceps with triceps, then calves with abs. Do each pair back to back, then rest. Its sets count toward your weekly totals; skip it on days you are short of time or recovery.' });
     if (plan.splitFallback) notes.push({ soft: true, t: 'Split not available with these choices', d: `${(SPLIT_STYLES[p.split] || {}).name} needs 3 to 6 lifting days${p.split === 'spec' ? ' and at least one priority muscle' : ''}, so the recommended split was used instead.` });
-    if (p.weak.length > 4) notes.push({ soft: true, t: 'Lots of priorities', d: 'Priority muscles are never trimmed and each gets extra sets, so sessions get long and recovery gets harder. If it feels like too much, keep 3 to 4 priorities or add a training day.' });
+    if (plan.weak.size > 4) notes.push({ soft: true, t: 'Lots of priorities', d: 'Priority muscles are never trimmed, so sessions get long. Above 6 priorities the extra sets are shared between them, so each one gets less. Picking 2 to 4 brings them up fastest.' });
     if (p.goal === 'cut') notes.push({ soft: true, t: 'Cut volume', d: 'While you cut, muscles that are not priorities get about 15% fewer weekly sets. Priority muscles keep full volume. Switch the goal to Maingain or Bulk to get full volume back.' });
     if (plan.trimmed) notes.push({ soft: true, t: 'Some sets were trimmed to fit your session length', d: 'Non-priority muscles lost a few sets. Choose a longer session or more days to train everything at full volume.' });
     if (plan.overTime.length) notes.push({ soft: true, t: 'Some sessions run over your time limit', d: `${plan.overTime.join(', ')} keep minimum volume for every muscle, so they run a bit long. Pick fewer priorities, a longer session, or more days.` });
@@ -1397,7 +1415,7 @@
       <div class="split-head"><h2>${p.days}-day ${esc(plan.split.name)}</h2><p>${esc(plan.split.why)}</p></div>
       <p class="hint" style="margin:-6px 0 0">Gym: ${esc((GYMS[p.gym] || GYMS.realleader).name)}</p>
       ${weakNames.length ? `<div class="callout"><b>Priority: ${esc(weakNames.join(', '))}</b>These get extra weekly sets and go first in each session while you're fresh.</div>`
-        : '<div class="callout"><b>No weak points picked</b>Choose up to six in the form to add extra volume to those muscles.</div>'}
+        : '<div class="callout"><b>No weak points picked</b>Choose muscles in the form to add extra volume to them.</div>'}
       ${sb ? `<div class="callout"><b>Science-based style: 2 hard sets per exercise</b>Fewer sets per exercise but every set close to failure, with longer rests and more exercise variety per muscle. Weekly sets per muscle stay in the 10–20 range that research links to the most growth.</div>` : ''}
       ${doubleTip}
       ${notes.map(x => `<div class="callout${x.soft ? '' : ' bad'}"><b>${esc(x.t)}</b>${esc(x.d)}</div>`).join('')}
@@ -2280,8 +2298,6 @@
     const pre = $('steps-preset'); pre.value = [...pre.options].some(o => o.value === String(p.steps)) ? String(p.steps) : '';
     $('steps-hint').textContent = `Counts as × ${p.activity.toFixed(2)} on your resting burn, before lifting and cardio. Use your weekly average and leave out the treadmill sessions you add below.`;
     $('macro-hint').textContent = (MACRO_STYLES[p.macro] || MACRO_STYLES.bal).d;
-    const n = p.weak.length;
-    document.querySelectorAll('#weak-list input').forEach(i => { i.disabled = !i.checked && n >= MAX_WEAK; });
     $('equip-count').textContent = `${p.equip.length}/${ALL_EQUIP.length}`;
     SCOPE_NUT.forEach(el => el.classList.toggle('scope-hide', p.scope === 'training'));
     SCOPE_TRAIN.forEach(el => el.classList.toggle('scope-hide', p.scope === 'nutrition'));

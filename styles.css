@@ -447,3 +447,8 @@ h3 { font-size: 1.3rem; }
 @media (max-width: 380px), (max-height: 560px) { .bb-wrap { zoom: .75; } }
 @media (prefers-reduced-motion: reduce) { .bb { transform: rotateY(28deg); } .kpi, .meal, .badge.on, .day { transform: none !important; } .cover::before { animation: none !important; } }
 @media print { .kpi, .meal, .badge.on, .day { transform: none !important; box-shadow: none !important; } .kpi::after, .meal::after, .badge.on::after, .day::after { display: none; } }
+
+/* weak points grouped by body part */
+.wk-groups { display: grid; gap: 10px; }
+.wk-group { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+.wk-group > b { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
