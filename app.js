@@ -46,6 +46,7 @@
       ['hip_thrust', 'Hip thrust machine'],
       ['glute_kickback', 'Glute kickback machine'],
       ['abductor', 'Hip abductor'],
+      ['adductor', 'Hip adductor'],
       ['standing_calf', 'Standing calf raise'],
       ['seated_calf', 'Seated calf raise'],
       ['back_ext', '45° back extension'],
@@ -113,12 +114,40 @@
     cable_fly_low: { n: 'Low-to-high cable fly', eq: ['cable'], k: 'i', r: '12–15', up: 1, t: 'Upper-chest bias; slight bend in the elbows.' },
     cable_fly: { n: 'Cable crossover (mid height)', eq: ['cable'], k: 'i', r: '12–15', t: 'Step forward so the cables stretch the chest at the start.' },
     cable_fly_high: { n: 'High-to-low cable fly', eq: ['cable'], k: 'i', r: '12–15', lo: 1, t: 'Pulleys high; bring the hands down towards your hips to bias the lower chest.' },
+    back_ext_lb: { n: '45° back extension (lower back)', eq: ['back_ext'], k: 'c', r: '10–15', t: 'Let the back round a little, then extend smoothly. No jerking.' },
+    bird_dog: { n: 'Bird dog', eq: [], k: 'i', r: '8–12', t: 'Reach opposite arm and leg, hold 2 s, keep the hips level.' },
+    adductor_m: { n: 'Hip adductor machine', eq: ['adductor'], k: 'i', r: '10–15', t: 'Open into a comfortable deep stretch, then squeeze together.' },
+    cable_add: { n: 'Cable hip adduction', eq: ['cable'], k: 'i', r: '12–15', t: 'Cuff on the inside ankle; pull the leg across your body.' },
+    copenhagen: { n: 'Copenhagen plank raise (knee on bench)', eq: ['bench'], k: 'i', r: '6–12', t: 'Start with the knee on the bench; raise the hips with the top leg.' },
+    sumo_goblet: { n: 'Wide-stance goblet squat', eq: ['db'], k: 'c', r: '10–15', t: 'Toes out, knees over toes, sit deep.' },
+    cable_abd: { n: 'Cable hip abduction', eq: ['cable'], k: 'i', r: '12–20', t: 'Cuff on the outside ankle; lift out to the side without leaning.' },
+    side_abd: { n: 'Side-lying leg raise', eq: [], k: 'i', r: '15–25', t: 'Leg slightly behind you, toes forward; slow on the way down.' },
+    tib_raise: { n: 'Wall tibialis raise', eq: [], k: 'i', r: '15–25', t: 'Back to a wall, heels forward; pull the toes up high.' },
+    db_tib: { n: 'Seated dumbbell tibialis raise', eq: ['db', 'bench'], k: 'i', r: '12–20', t: 'Hold a dumbbell between your feet and pull the toes up.' },
+    db_wrist_curl: { n: 'Dumbbell wrist curl', eq: ['db', 'bench'], k: 'i', r: '12–20', t: 'Forearms on the bench; full range, no swinging.' },
+    db_rev_wrist: { n: 'Dumbbell reverse wrist curl', eq: ['db', 'bench'], k: 'i', r: '12–20', t: 'Palms down, light weight, controlled.' },
+    cable_wrist_curl: { n: 'Cable wrist curl', eq: ['cable'], k: 'i', r: '12–20', t: 'Forearms supported; let the wrists open fully.' },
+    cable_hammer: { n: 'Cable rope hammer curl', eq: ['cable'], k: 'i', r: '10–15', t: 'Thumbs up, elbows still.' },
+    db_rev_curl: { n: 'Dumbbell reverse curl', eq: ['db'], k: 'i', r: '10–15', t: 'Palms down, wrists straight.' },
+    cable_rev_curl: { n: 'Cable reverse curl', eq: ['cable'], k: 'i', r: '10–15', t: 'Palms down, elbows by your sides.' },
+    woodchop: { n: 'Cable woodchop', eq: ['cable'], k: 'i', r: '10–15', t: 'Turn from the ribs, hips mostly still.' },
+    side_bend: { n: 'Dumbbell side bend', eq: ['db'], k: 'i', r: '12–20', t: 'One dumbbell only; move straight sideways, slowly.' },
+    side_crunch: { n: 'Side-lying oblique crunch', eq: [], k: 'i', r: '12–20', t: 'Bring ribs towards hip; pause at the top.' },
+    pallof: { n: 'Cable Pallof press', eq: ['cable'], k: 'i', r: '10–15', t: 'Press out and resist the twist.' },
+    under_pd: { n: 'Close underhand-grip lat pulldown', eq: ['lat_pulldown'], k: 'c', r: '8–12', ll: 1, t: 'Keep the elbows in front and drive them down to your hips.' },
+    cable_ext_rot: { n: 'Cable external rotation', eq: ['cable'], k: 'i', r: '12–20', t: 'Elbow pinned to your side at 90°; light weight, slow.' },
+    db_ext_rot: { n: 'Side-lying dumbbell external rotation', eq: ['db'], k: 'i', r: '12–20', t: 'Towel under the elbow; rotate up without rolling back.' },
+    db_prone_y: { n: 'Incline-bench dumbbell Y-raise', eq: ['db', 'bench'], k: 'i', r: '12–20', t: 'Chest on the bench, thumbs up; raise in a Y and pause.' },
+    hack_narrow: { n: 'Narrow-stance hack squat', eq: ['hack_squat'], k: 'c', r: '8–12', oq: 3, t: 'Feet close and low on the platform; go deep with the heels down.' },
+    lp_narrow: { n: 'Narrow-stance leg press', eq: ['leg_press'], k: 'c', r: '10–15', oq: 2, t: 'Feet hip-width or closer; full depth without the hips lifting.' },
+    smith_narrow: { n: 'Narrow-stance Smith squat', eq: ['smith'], k: 'c', r: '8–12', oq: 1, t: 'Feet close and slightly forward; sit straight down.' },
+    heel_goblet: { n: 'Heels-raised goblet squat', eq: ['db'], k: 'c', r: '10–15', td: 2, t: 'Heels on small plates; let the knees travel well forward and go deep.' },
     db_fly: { n: 'Dumbbell flye', eq: ['db', 'bench'], k: 'i', r: '10–15', t: 'Stop at a comfortable deep stretch.' },
 
     lat_pd: { n: 'Lat pulldown', eq: ['lat_pulldown'], k: 'c', r: '8–12', t: 'Full stretch at the top; drive elbows down to your sides.' },
     assisted_pu: { n: 'Assisted pull-up', eq: ['assisted'], k: 'c', r: '6–10', t: 'Use the least assistance that keeps you in the rep range.' },
-    cable_1arm_pd: { n: 'Kneeling single-arm cable pulldown', eq: ['cable'], k: 'c', r: '10–12', t: 'Reach up for a long stretch, pull elbow to hip.' },
-    db_row_hip: { n: 'Dumbbell row to the hip', eq: ['db', 'bench'], k: 'c', r: '8–12', t: 'Pull toward the hip, not the chest, to bias the lats.' },
+    cable_1arm_pd: { n: 'Kneeling single-arm cable pulldown', eq: ['cable'], k: 'c', r: '10–12', ll: 1, t: 'Reach up for a long stretch, pull elbow to hip.' },
+    db_row_hip: { n: 'Dumbbell row to the hip', eq: ['db', 'bench'], k: 'c', r: '8–12', ll: 1, t: 'Pull toward the hip, not the chest, to bias the lats.' },
     pullover_m: { n: 'Pullover machine', eq: ['pullover'], k: 'i', r: '10–15', t: 'Big overhead stretch; one of the best lat isolations.' },
     straight_arm: { n: 'Cable straight-arm pulldown', eq: ['cable'], k: 'i', r: '12–15', t: 'Hinge slightly forward; arms nearly straight.' },
     db_pullover: { n: 'Dumbbell pullover', eq: ['db', 'bench'], k: 'i', r: '10–15', t: 'Keep ribs down; feel the lats stretch overhead.' },
@@ -165,9 +194,9 @@
     pendulum: { n: 'Pendulum squat', eq: ['pendulum'], k: 'c', r: '8–12', t: 'Very quad-focused and easy on the lower back.' },
     leg_press: { n: '45° leg press', eq: ['leg_press'], k: 'c', r: '10–15', t: 'Feet low and narrow for quads; deep without the lower back lifting.' },
     smith_squat: { n: 'Smith machine squat', eq: ['smith'], k: 'c', r: '6–10', t: 'Feet slightly forward; full depth.' },
-    bss: { n: 'Dumbbell Bulgarian split squat', eq: ['db', 'bench'], k: 'c', r: '8–12', t: 'Upright torso = quads; lean forward = glutes.' },
+    bss: { n: 'Dumbbell Bulgarian split squat', eq: ['db', 'bench'], k: 'c', r: '8–12', td: 1, t: 'Upright torso = quads; lean forward = glutes.' },
     goblet: { n: 'Dumbbell goblet squat', eq: ['db'], k: 'c', r: '10–15', t: 'Sit between the heels.' },
-    leg_ext: { n: 'Leg extension', eq: ['leg_ext'], k: 'i', r: '10–15', t: 'Lean back slightly to stretch the rectus femoris.' },
+    leg_ext: { n: 'Leg extension', eq: ['leg_ext'], k: 'i', r: '10–15', td: 3, t: 'Lean back slightly to stretch the rectus femoris.' },
 
     seated_curl: { n: 'Seated leg curl', eq: ['seated_curl'], k: 'i', r: '8–12', t: 'Lean forward. Grew hamstrings more than lying curls in research.' },
     lying_curl: { n: 'Lying leg curl', eq: ['lying_curl'], k: 'i', r: '10–15', t: 'Hips stay down on the pad.' },
@@ -212,7 +241,7 @@
   // Ranked choices per muscle: p = main movement, s = second movement.
   const LISTS = {
     chest: { p: ['incline_mach', 'chest_press', 'super_incline_m', 'decline_m', 'db_incline', 'smith_incline', 'db_flat'], s: ['pec_fly', 'cable_fly', 'cable_fly_low', 'db_fly', 'cable_fly_high'] },
-    lats: { p: ['lat_pd', 'high_row_m', 'assisted_pu', 'cable_1arm_pd', 'db_row_hip'], s: ['pullover_m', 'straight_arm', 'db_pullover'] },
+    lats: { p: ['lat_pd', 'under_pd', 'high_row_m', 'assisted_pu', 'cable_1arm_pd', 'db_row_hip'], s: ['pullover_m', 'straight_arm', 'db_pullover'] },
     upperBack: { p: ['tbar', 'seated_row', 'low_row_m', 'cable_row', 'db_cs_row'], s: ['high_row_m', 'seated_row_wide', 'cable_row_wide', 'db_1arm_row'] },
     frontDelts: { p: ['sh_press', 'db_sh_press', 'smith_sh'], s: ['cable_front', 'db_front'] },
     sideDelts: { p: ['lat_raise_m', 'cable_lat', 'db_lat'], s: ['cable_y', 'db_lean', 'db_lat'] },
@@ -220,20 +249,31 @@
     biceps: { p: ['preacher_m', 'incline_curl', 'bayesian'], s: ['hammer', 'cable_curl', 'incline_curl'] },
     triceps: { p: ['oh_cable', 'tri_mach', 'db_oh_ext', 'dip_assist', 'seated_dip_m'], s: ['pushdown', 'dip_assist', 'seated_dip_m', 'db_skull'] },
     traps: { p: ['shrug_m', 'db_shrug', 'smith_shrug', 'cable_shrug'], s: ['cable_shrug', 'db_shrug', 'smith_shrug', 'shrug_m'] },
-    quads: { p: ['hack', 'pendulum', 'belt_squat_m', 'v_squat_m', 'leg_press', 'smith_squat', 'bss', 'goblet'], s: ['leg_ext', 'bss', 'leg_press'] },
+    quads: { p: ['hack', 'pendulum', 'belt_squat_m', 'v_squat_m', 'leg_press', 'smith_squat', 'bss', 'goblet', 'hack_narrow', 'lp_narrow', 'smith_narrow'], s: ['leg_ext', 'bss', 'leg_press', 'heel_goblet'] },
     hamstrings: { p: ['seated_curl', 'kneel_curl_m', 'lying_curl', 'db_rdl'], s: ['kneel_curl_m', 'db_rdl', 'smith_rdl', 'back_ext_ham', 'lying_curl'] },
     glutes: { p: ['hip_thrust_m', 'smith_thrust', 'db_thrust', 'bss'], s: ['abductor', 'kickback_m', 'cable_kick', 'back_ext_glute'] },
     calves: { p: ['stand_calf', 'lp_calf', 'smith_calf', 'db_calf'], s: ['seated_calf', 'db_calf'] },
     abs: { p: ['ab_mach', 'cable_crunch', 'knee_raise', 'db_crunch'], s: ['knee_raise', 'cable_crunch', 'db_crunch'] },
+    teresMinor: { p: ['cable_ext_rot', 'db_ext_rot'], s: ['face_pull', 'db_ext_rot', 'cable_ext_rot'] },
+    rhomboids: { p: ['seated_row', 'db_cs_row', 'cable_row'], s: ['face_pull', 'db_rear', 'tbar'] },
+    lowerTraps: { p: ['cable_y', 'db_prone_y'], s: ['db_prone_y', 'face_pull'] },
+    teres: { p: ['cable_1arm_pd', 'pullover_m', 'db_pullover', 'db_row_hip'], s: ['straight_arm', 'lat_pd'] },
+    lowerBack: { p: ['back_ext_lb', 'db_rdl', 'smith_rdl'], s: ['bird_dog', 'db_rdl'] },
+    adductors: { p: ['adductor_m', 'cable_add', 'copenhagen'], s: ['sumo_goblet', 'cable_add', 'copenhagen'] },
+    abductors: { p: ['abductor', 'cable_abd', 'side_abd'], s: ['cable_abd', 'side_abd'] },
+    tibialis: { p: ['tib_raise', 'db_tib'], s: ['db_tib', 'tib_raise'] },
+    forearms: { p: ['db_wrist_curl', 'cable_wrist_curl'], s: ['db_rev_wrist', 'db_wrist_curl', 'db_rev_curl'] },
+    brachialis: { p: ['hammer', 'cable_hammer'], s: ['db_rev_curl', 'cable_rev_curl', 'cable_hammer'] },
+    obliques: { p: ['woodchop', 'side_bend', 'side_crunch'], s: ['pallof', 'side_crunch', 'woodchop'] },
   };
 
   // Joint-friendly mode: exercises that commonly aggravate a joint (a convenience filter, not medical advice).
   const JOINTS = [['knee', 'Knees'], ['shoulder', 'Shoulders'], ['back', 'Lower back'], ['elbow', 'Elbows']];
   const JOINT_NAME = Object.fromEntries(JOINTS);
   const JOINT_TAGS = {
-    knee: ['hack', 'smith_squat', 'bss', 'goblet', 'belt_squat_m', 'v_squat_m'],
+    knee: ['hack', 'smith_squat', 'bss', 'goblet', 'belt_squat_m', 'v_squat_m', 'hack_narrow', 'smith_narrow', 'heel_goblet', 'sumo_goblet', 'copenhagen'],
     shoulder: ['sh_press', 'db_sh_press', 'smith_sh', 'dip_assist', 'seated_dip_m', 'db_pullover', 'pullover_m', 'oh_cable', 'db_oh_ext', 'cable_y', 'db_fly'],
-    back: ['db_rdl', 'smith_rdl', 'back_ext_ham', 'back_ext_glute'],
+    back: ['db_rdl', 'smith_rdl', 'back_ext_ham', 'back_ext_glute', 'back_ext_lb', 'side_bend'],
     elbow: ['db_skull', 'db_oh_ext', 'oh_cable', 'dip_assist', 'seated_dip_m'],
   };
   Object.entries(JOINT_TAGS).forEach(([t, ids]) => ids.forEach(id => { (EX[id].j = EX[id].j || []).push(t); }));
@@ -249,6 +289,16 @@
     back: ['db_rdl', 'smith_rdl', 'back_ext_ham', 'back_ext_glute', 'db_row_hip', 'db_1arm_row', 'smith_squat', 'goblet', 'bss', 'db_shrug', 'smith_shrug', 'stand_calf', 'smith_calf', 'db_calf'],
     neck: ['db_shrug', 'smith_shrug', 'cable_shrug', 'shrug_m', 'sh_press', 'smith_sh', 'db_sh_press', 'db_crunch'],
   };
+  const MORE_INJURY = {
+    shoulder: ['woodchop', 'pallof', 'copenhagen', 'cable_ext_rot', 'db_ext_rot', 'db_prone_y'], elbow: ['cable_hammer', 'db_rev_curl', 'cable_rev_curl'],
+    wrist: ['cable_hammer', 'db_rev_curl', 'cable_rev_curl', 'db_wrist_curl', 'db_rev_wrist', 'cable_wrist_curl'],
+    knee: ['sumo_goblet', 'copenhagen'], hip: ['adductor_m', 'cable_add', 'copenhagen', 'sumo_goblet', 'cable_abd', 'side_abd', 'back_ext_lb'],
+    back: ['back_ext_lb', 'sumo_goblet', 'woodchop', 'side_bend'], neck: [],
+  };
+  MORE_INJURY.knee.push('hack_narrow', 'lp_narrow', 'smith_narrow', 'heel_goblet');
+  MORE_INJURY.hip.push('hack_narrow', 'lp_narrow', 'smith_narrow', 'heel_goblet');
+  MORE_INJURY.back.push('smith_narrow', 'heel_goblet');
+  Object.entries(MORE_INJURY).forEach(([t, ids]) => INJURY_TAGS[t].push(...ids));
   Object.entries(INJURY_TAGS).forEach(([t, ids]) => ids.forEach(id => { if (EX[id]) (EX[id].ij = EX[id].ij || []).push(t); }));
 
   // Optional intensity techniques: a harder last set on a few isolation exercises.
@@ -265,6 +315,9 @@
     ['chest', 'Chest'], ['lats', 'Lats (width)'], ['upperBack', 'Upper back'], ['traps', 'Traps'], ['quads', 'Quads'],
     ['hamstrings', 'Hamstrings'], ['glutes', 'Glutes'], ['frontDelts', 'Front delts'], ['sideDelts', 'Side delts'],
     ['rearDelts', 'Rear delts'], ['triceps', 'Triceps'], ['biceps', 'Biceps'], ['calves', 'Calves'], ['abs', 'Abs'],
+    ['teres', 'Teres major'], ['lowerBack', 'Lower back'], ['adductors', 'Inner thighs'], ['abductors', 'Outer hips'], ['tibialis', 'Shins'],
+    ['forearms', 'Forearms'], ['brachialis', 'Brachialis'], ['obliques', 'Obliques'],
+    ['teresMinor', 'Teres minor'], ['rhomboids', 'Rhomboids'], ['lowerTraps', 'Lower traps'],
   ];
   const MUSCLE_LABEL = Object.fromEntries(MUSCLES);
   const ORDER = Object.fromEntries(MUSCLES.map((m, i) => [m[0], i]));
@@ -272,22 +325,32 @@
   const WEAK_GROUPS = [
     ['Chest', ['upperChest', 'chest', 'lowerChest']],
     ['Delts', ['frontDelts', 'sideDelts', 'rearDelts']],
-    ['Back', ['lats', 'upperBack', 'traps']],
-    ['Legs', ['quads', 'hamstrings', 'glutes', 'calves']],
-    ['Arms & abs', ['biceps', 'triceps', 'abs']],
+    ['Back', ['lats', 'lowerLats', 'teres', 'teresMinor', 'upperBack', 'rhomboids', 'traps', 'lowerTraps', 'lowerBack']],
+    ['Legs', ['quads', 'outerQuad', 'tearDrop', 'hamstrings', 'glutes', 'adductors', 'abductors', 'calves', 'tibialis']],
+    ['Arms & abs', ['biceps', 'brachialis', 'triceps', 'forearms', 'abs', 'obliques']],
   ];
   const CHEST_PARTS = { upperChest: 'Upper chest', chest: 'Overall chest', lowerChest: 'Lower chest' };
-  const weakLabel = w => CHEST_PARTS[w] || MUSCLE_LABEL[w];
-  const weakMuscle = w => CHEST_PARTS[w] ? 'chest' : w;
+  const PART_LABEL = { ...CHEST_PARTS, lowerLats: 'Lower lats', outerQuad: 'Outer quad (side sweep)', tearDrop: 'Tear drop (inner quad)' };
+  const PART_OF = { lowerLats: 'lats', outerQuad: 'quads', tearDrop: 'quads' };
+  const PART_TIPS = {
+    tearDrop: 'Best moves: leg extension, heels-raised goblet squat, Bulgarian split squat. Go as deep as your knees allow without pain, pause in the bottom, and lock out each leg extension under control. No exercise isolates the tear drop, so it grows as the whole quad grows.',
+    outerQuad: 'Best moves: narrow-stance hack squat, leg press and Smith squat. Keep the feet close, go deep, and add weight or reps each week. Stance only shifts the emphasis a little: full range and hard sets matter most.',
+  };
+  const weakLabel = w => PART_LABEL[w] || MUSCLE_LABEL[w];
+  const weakMuscle = w => CHEST_PARTS[w] ? 'chest' : PART_OF[w] || w;
 
   // Direct hard sets per week by experience [beginner, intermediate, advanced]
   const BASE_SETS = {
     chest: [10, 12, 14], lats: [8, 10, 12], upperBack: [8, 10, 12], quads: [10, 12, 14], hamstrings: [8, 10, 12],
     glutes: [4, 6, 8], frontDelts: [0, 0, 0], traps: [0, 0, 0], sideDelts: [8, 10, 14], rearDelts: [4, 6, 8], triceps: [6, 8, 10],
     biceps: [6, 8, 10], calves: [6, 8, 10], abs: [4, 6, 6],
+    teresMinor: [0, 0, 0], rhomboids: [0, 0, 0], lowerTraps: [0, 0, 0], teres: [0, 0, 0], lowerBack: [0, 0, 0], adductors: [0, 0, 0], abductors: [0, 0, 0], tibialis: [0, 0, 0], forearms: [0, 0, 0], brachialis: [0, 0, 0], obliques: [0, 0, 0],
   };
   // muscles with no base volume (they get indirect work) start at this many direct sets when picked as a priority
-  const WEAK_FLOOR = { frontDelts: [6, 8, 10], traps: [6, 8, 10] };
+  const WEAK_FLOOR = { frontDelts: [6, 8, 10], traps: [6, 8, 10], teres: [4, 6, 8], lowerBack: [4, 4, 6], adductors: [4, 6, 8], abductors: [4, 6, 8],
+    tibialis: [4, 6, 6], teresMinor: [4, 4, 6], rhomboids: [4, 6, 8], lowerTraps: [4, 4, 6], forearms: [4, 6, 8], brachialis: [4, 6, 8], obliques: [4, 6, 6] };
+  // the newer muscles are trained on the same days as their neighbour
+  const PARENT = { teresMinor: 'rearDelts', rhomboids: 'upperBack', lowerTraps: 'upperBack', teres: 'lats', lowerBack: 'upperBack', adductors: 'quads', abductors: 'glutes', tibialis: 'calves', forearms: 'biceps', brachialis: 'biceps', obliques: 'abs' };
   const FULL_BONUS_UP_TO = 6; // more priorities than this share the same total of extra sets, so the week stays recoverable
   const WEAK_BONUS = [4, 6, 6];
   const EXP_IDX = { beg: 0, int: 1, adv: 2 };
@@ -432,7 +495,7 @@
       '2,500 · mostly sitting': '2,500 · chủ yếu ngồi', '4,000 · desk job': '4,000 · làm văn phòng', '6,500 · light': '6,500 · nhẹ',
       '8,000 · average': '8,000 · trung bình', '10,000 · active': '10,000 · năng động', '12,500 · very active': '12,500 · rất năng động',
       '15,000 · on your feet all day': '15,000 · đứng/đi cả ngày', '20,000 · labour job': '20,000 · lao động chân tay',
-      'Weak points to bring up': 'Nhóm cơ cần cải thiện', 'pick any': 'chọn tùy ý', 'Delts': 'Vai', 'Back': 'Lưng', 'Legs': 'Chân', 'Arms & abs': 'Tay & bụng', 'Overall chest': 'Ngực tổng thể', 'Lower chest': 'Ngực dưới',
+      'Weak points to bring up': 'Nhóm cơ cần cải thiện', 'pick any': 'chọn tùy ý', 'Delts': 'Vai', 'Teres major': 'Cơ tròn lớn', 'Teres minor': 'Cơ tròn bé', 'Rhomboids': 'Cơ trám', 'Lower traps': 'Cầu vai dưới', 'Lower lats': 'Xô dưới', 'Outer quad (side sweep)': 'Đùi ngoài', 'Tear drop (inner quad)': 'Cơ giọt nước (đùi trong phía trước)', 'Best moves: leg extension, heels-raised goblet squat, Bulgarian split squat. Go as deep as your knees allow without pain, pause in the bottom, and lock out each leg extension under control. No exercise isolates the tear drop, so it grows as the whole quad grows.': 'Bài nên tập: duỗi đùi, goblet squat kê gót, Bulgarian split squat. Xuống sâu nhất mà gối không đau, dừng ở đáy và duỗi thẳng chân có kiểm soát. Không bài nào tách riêng được cơ giọt nước, nó to lên cùng cả đùi trước.', 'Best moves: narrow-stance hack squat, leg press and Smith squat. Keep the feet close, go deep, and add weight or reps each week. Stance only shifts the emphasis a little: full range and hard sets matter most.': 'Bài nên tập: hack squat, đạp đùi và Smith squat với chân đứng hẹp. Xuống sâu và tăng tạ hoặc số rep mỗi tuần. Tư thế chân chỉ đổi trọng tâm một chút: biên độ đầy đủ và set nặng quan trọng nhất.', 'Inner thighs': 'Đùi trong', 'Outer hips': 'Hông ngoài', 'Shins': 'Cơ chày trước', 'Forearms': 'Cẳng tay', 'Brachialis': 'Cơ cánh tay', 'Obliques': 'Cơ liên sườn', 'Hip adductor': 'Máy khép hông', 'Back': 'Lưng', 'Legs': 'Chân', 'Arms & abs': 'Tay & bụng', 'Overall chest': 'Ngực tổng thể', 'Lower chest': 'Ngực dưới',
       'Joint-friendly mode': 'Chế độ thân thiện với khớp', 'skip exercises that bother…': 'bỏ các bài gây khó chịu cho…',
       'Knees': 'Đầu gối', 'Shoulders': 'Vai', 'Lower back': 'Lưng dưới', 'Elbows': 'Khuỷu tay',
       // muscles
@@ -1001,14 +1064,14 @@
     const spec = p.split === 'spec' && specSplit(p);
     for (const [m] of MUSCLES) {
       let s = BASE_SETS[m][e];
-      if (weak.has(m)) { s = WEAK_FLOOR[m] ? WEAK_FLOOR[m][e] : s + share(WEAK_BONUS[e]); if (spec) s = Math.min(24, s + share(SPEC_EXTRA[e])); }
+      if (weak.has(m)) { s = WEAK_FLOOR[m] ? share(WEAK_FLOOR[m][e]) : s + share(WEAK_BONUS[e]); if (spec) s = Math.min(24, s + share(SPEC_EXTRA[e])); }
       else if (p.goal === 'cut' && s > 0) s = Math.max(2, Math.round(s * 0.85));
       out[m] = s;
     }
     return { sets: out, weak };
   }
 
-  const SMALL = new Set(['frontDelts', 'sideDelts', 'rearDelts', 'biceps', 'triceps', 'calves', 'abs']);
+  const SMALL = new Set(['frontDelts', 'sideDelts', 'rearDelts', 'biceps', 'triceps', 'calves', 'abs', 'tibialis', 'forearms', 'brachialis', 'obliques', 'teresMinor', 'lowerTraps']);
 
   function buildPlan(p) {
     const { sets, weak } = weeklySets(p);
@@ -1020,6 +1083,8 @@
     const amLim = p.session > 0 ? p.session : Infinity, pmLim = p.pmSession > 0 ? p.pmSession : Infinity;
     const sb = p.style === 'sb'; // science-based: 2 all-out sets per exercise
     const setMin = sb ? 2.8 : 2.4; // minutes per set incl. rest
+    const latEmph = p.weak.includes('lowerLats');
+    const quadEmph = [['outerQuad', 'oq'], ['tearDrop', 'td']].filter(([w]) => p.weak.includes(w)).map(([, f]) => f);
     const upperEmph = p.weak.includes('upperChest'), lowerEmph = p.weak.includes('lowerChest');
     const have = new Set(p.equip);
     const joints = new Set(p.joints || []), injury = new Set(p.injury || []);
@@ -1036,7 +1101,7 @@
     for (const [m] of MUSCLES) {
       const total = sets[m];
       if (!total) continue;
-      const where = split.days.map((d, i) => d[2].includes(m) ? i : -1).filter(i => i >= 0);
+      const where = split.days.map((d, i) => d[2].includes(m) || d[2].includes(PARENT[m]) ? i : -1).filter(i => i >= 0);
       if (!where.length) continue;
       const n = Math.min(where.length, Math.max(1, Math.floor(total / 2)));
       const chosen = [...new Set(Array.from({ length: n }, (_, i) => where[Math.round(i * where.length / n)] ?? where[where.length - 1]))];
@@ -1115,6 +1180,14 @@
             for (let i = 0; i < Math.max(up.length, lo.length); i++) front.push(...[up[i], lo[i]].filter(Boolean));
             list = [...front, ...list.filter(id => !front.includes(id))];
           }
+          if (m === 'lats' && latEmph) list.sort((a, b) => (EX[b].ll || 0) - (EX[a].ll || 0));
+          if (m === 'quads' && quadEmph.length) {
+            // best moves for the picked part first; with both picked, take turns
+            const ranked = quadEmph.map(f => list.filter(id => EX[id][f]).sort((a, b) => EX[b][f] - EX[a][f]));
+            const front = [];
+            for (let i = 0; i < list.length; i++) ranked.forEach(r => { if (r[i] && !front.includes(r[i])) front.push(r[i]); });
+            list = [...front, ...list.filter(id => !front.includes(id))];
+          }
           const free = list.filter(id => !used.has(id));
           if (!free.length) {
             if (!list.length) { missing.add(m); return; }
@@ -1150,7 +1223,7 @@
         for (const it of items.filter(x => EX[x.id].k === 'i').sort((x, y) => y.weak - x.weak)) {
           if (n >= 2) break;
           const ex = EX[it.id];
-          const ok = order.filter(t => t !== 'drop' || (!ex.eq.includes('db') && !ex.eq.includes('smith'))); // weights are easy to drop on machines and cables only
+          const ok = order.filter(t => t !== 'drop' || (ex.eq.length && !ex.eq.includes('db') && !ex.eq.includes('smith'))); // weights are easy to drop on machines and cables only
           if (!ok.length) continue;
           it.tech = ok[techCounter % ok.length]; techCounter++; n++;
         }
@@ -1416,6 +1489,7 @@
       <p class="hint" style="margin:-6px 0 0">Gym: ${esc((GYMS[p.gym] || GYMS.realleader).name)}</p>
       ${weakNames.length ? `<div class="callout"><b>Priority: ${esc(weakNames.join(', '))}</b>These get extra weekly sets and go first in each session while you're fresh.</div>`
         : '<div class="callout"><b>No weak points picked</b>Choose muscles in the form to add extra volume to them.</div>'}
+      ${p.weak.filter(w => PART_TIPS[w]).map(w => `<div class="callout"><b>${esc(PART_LABEL[w])}</b>${esc(PART_TIPS[w])}</div>`).join('')}
       ${sb ? `<div class="callout"><b>Science-based style: 2 hard sets per exercise</b>Fewer sets per exercise but every set close to failure, with longer rests and more exercise variety per muscle. Weekly sets per muscle stay in the 10–20 range that research links to the most growth.</div>` : ''}
       ${doubleTip}
       ${notes.map(x => `<div class="callout${x.soft ? '' : ' bad'}"><b>${esc(x.t)}</b>${esc(x.d)}</div>`).join('')}
